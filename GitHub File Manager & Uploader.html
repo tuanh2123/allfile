@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub File Manager &amp; Uploader</title>
+  <style>
+    /* =====================================================================
+       BẢNG MÀU & BIẾN GIAO DIỆN TỐI HIỆN ĐẠI
+       ===================================================================== */
+    :root {
+      --bg-app: #090d16;
+      --bg-card: #111827;
+      --bg-card-hover: #172136;
+      --bg-input: #0b101d;
+      --bg-hover: #1c2942;
+      --border: #23304a;
+      --border-strong: #34486d;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 88% 4%, rgba(59, 130, 246, 0.09), transparent 42%),
+        radial-gradient(circle at 12% 6%, rgba(34, 197, 94, 0.06), transparent 38%),
+        var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* =====================================================================
+       BỐ CỤC TỔNG QUAN & HEADER
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px 56px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 28px 22px 64px;
+      }
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(34, 197, 94, 0.14));
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      display: grid;
+      place-items: center;
+      color: #93c5fd;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 768px) {
+      .brand-title {
+        font-size: 1.42rem;
+      }
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 100%;
+    }
+
+    .status-pill.connected {
+      border-color: rgba(34, 197, 94, 0.42);
+      background: rgba(34, 197, 94, 0.08);
+      color: #86efac;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .status-pill.connected .dot {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    /* =====================================================================
+       ĐIỀU HƯỚNG 2 TRANG CHÍNH
+       ===================================================================== */
+    .page-nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .page-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      color: var(--text-main);
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .page-btn.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(59, 130, 246, 0.09));
+      border-color: rgba(59, 130, 246, 0.6);
+      color: #eff6ff;
+    }
+
+    .badge-num {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background: var(--primary-soft);
+      color: #93c5fd;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    /* =====================================================================
+       THẺ NỘI DUNG & FORM
+       ===================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        padding: 22px 24px;
+        margin-bottom: 18px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .hint {
+      font-size: 0.77rem;
+      color: var(--text-dim);
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      color: #cbd5e1;
+      background: var(--bg-input);
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .folder-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .folder-picker-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="search"],
+    select {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="password"] {
+      font-family: var(--font-mono);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    /* =====================================================================
+       NÚT BẤM
+       ===================================================================== */
+    button {
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      min-height: 42px;
+      padding: 9px 18px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      min-height: 42px;
+      padding: 8px 13px;
+      background: var(--bg-input);
+      border-color: var(--border);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.36);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .btn-warning {
+      background: var(--warning-soft);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.24);
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      border-color: rgba(34, 197, 94, 0.38);
+      color: #86efac;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.24);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .token-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(35, 48, 74, 0.65);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       KÉO THẢ & HÀNG CHỜ
+       ===================================================================== */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: rgba(11, 16, 29, 0.72);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .drop-title {
+      margin: 8px 0 3px;
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
+
+    .drop-sub {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .ext-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .ext-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      margin-bottom: 10px;
+    }
+
+    .list-title {
+      font-size: 0.86rem;
+      font-weight: 650;
+      color: var(--text-muted);
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .empty-box {
+      padding: 22px 14px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 16, 29, 0.55);
+      border: 1px dashed var(--border);
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .queue-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .row-main {
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .row-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-name {
+      font-weight: 650;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .row-size {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .row-sub {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .state-tag {
+      font-size: 0.72rem;
+      font-weight: 650;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+    }
+
+    .state-tag.pending {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .state-tag.uploading {
+      background: var(--primary-soft);
+      color: #93c5fd;
+    }
+
+    .state-tag.success {
+      background: var(--success-soft);
+      color: #86efac;
+    }
+
+    .state-tag.error {
+      background: var(--danger-soft);
+      color: #fca5a5;
+    }
+
+    .state-tag.cancelled {
+      background: var(--warning-soft);
+      color: #fcd34d;
+    }
+
+    /* =====================================================================
+       TIẾN TRÌNH & BANNER TÓM TẮT
+       ===================================================================== */
+    .progress-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 720px) {
+      .progress-panel {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .progress-col {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+      transition: width 0.2s ease;
+    }
+
+    .banner-summary {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      font-size: 0.86rem;
+      color: #bbf7d0;
+    }
+
+    .banner-summary.visible {
+      display: flex;
+    }
+
+    /* =====================================================================
+       NHẬT KÝ
+       ===================================================================== */
+    .log-row {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      font-size: 0.83rem;
+    }
+
+    .log-row.success {
+      border-left-color: var(--success);
+    }
+
+    .log-row.error {
+      border-left-color: var(--danger);
+    }
+
+    .log-row.info {
+      border-left-color: var(--warning);
+    }
+
+    .log-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 650;
+    }
+
+    .log-time {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-dim);
+    }
+
+    .log-msg {
+      margin-top: 4px;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .log-msg a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .log-msg a:hover {
+      text-decoration: underline;
+    }
+
+    /* =====================================================================
+       TRANG 2: TAB CON, TÌM KIẾM, LỌC & DUYỆT FILE
+       ===================================================================== */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .subtab-btn {
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .subtab-btn.active {
+      background: var(--primary-soft);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #bfdbfe;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .filter-row {
+        grid-template-columns: minmax(0, 1fr) 180px;
+      }
+    }
+
+    .breadcrumb-box {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .breadcrumb-box.visible {
+      display: flex;
+    }
+
+    .breadcrumb-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .crumb-btn {
+      background: transparent;
+      border: none;
+      padding: 2px 5px;
+      min-height: 28px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #93c5fd;
+    }
+
+    .crumb-btn:hover:not(:disabled) {
+      text-decoration: underline;
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .crumb-now {
+      color: var(--text-main);
+      font-weight: 700;
+      padding: 2px 4px;
+    }
+
+    .browser-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .browser-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 250px;
+    }
+
+    .kind-badge {
+      width: 42px;
+      height: 30px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      color: #93c5fd;
+    }
+
+    .kind-badge.dir {
+      background: var(--warning-soft);
+      color: #fcd34d;
+    }
+
+    .browser-info {
+      min-width: 0;
+    }
+
+    .browser-name-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      min-height: 0;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 650;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .browser-name-btn.dir-btn {
+      color: #fde68a;
+    }
+
+    .browser-name-btn.dir-btn:hover {
+      text-decoration: underline;
+    }
+
+    .browser-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    /* =====================================================================
+       MODAL XÁC NHẬN XÓA (KHÔNG DÙNG window.confirm)
+       ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-text {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Đầu trang -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">GitHub File Manager</h1>
+          <p class="brand-subtitle">Tải nhiều file lên GitHub qua Contents REST API</p>
+        </div>
+      </div>
+
+      <div id="authBadge" class="status-pill">
+        <span class="dot"></span>
+        <span id="authBadgeText">Chưa kết nối</span>
+      </div>
+    </header>
+
+    <!-- Điều hướng 2 trang -->
+    <nav class="page-nav" aria-label="Điều hướng trang">
+      <button type="button" id="tabUploadPage" class="page-btn active" aria-selected="true">
+        <span>Tải lên file</span>
+        <span id="queueBadgeNum" class="badge-num">0</span>
+      </button>
+      <button type="button" id="tabBrowserPage" class="page-btn" aria-selected="false">
+        <span>File đã tải lên &amp; trên GitHub</span>
+        <span id="sessionBadgeNum" class="badge-num">0</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================
+         TRANG 1: TẢI LÊN FILE
+         =================================================================== -->
+    <section id="pageUpload" class="page-section active" aria-label="Trang 1 - Tải lên file">
+      <!-- Khối Token & Xác thực -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Xác thực GitHub Token</h2>
+            <p class="card-desc">Chỉ Token được lưu localStorage khi bật "Lưu Token". Các thông tin khác lưu trên RAM phiên này.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="authRepoBtn" class="btn-primary">Xác thực &amp; tải repo</button>
+            <button type="button" id="clearTokenBtn" class="btn-secondary btn-danger">Xóa Token đã lưu</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tokenInput" class="label">GitHub Personal Access Token</label>
+          <div class="input-group">
+            <input
+              type="password"
+              id="tokenInput"
+              placeholder="ghp_... hoặc github_pat_..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="toggleTokenBtn" class="btn-secondary">Hiện</button>
+          </div>
+        </div>
+
+        <div class="token-footer">
+          <label class="checkbox-label">
+            <input type="checkbox" id="saveTokenCheckbox" />
+            <span>Lưu Token</span>
+          </label>
+          <span class="hint">Tự gọi <span class="code-inline">/user</span> &amp; <span class="code-inline">/user/repos</span>, dùng nhánh mặc định của repo đầu tiên.</span>
+        </div>
+      </div>
+
+      <!-- Khối Thư mục đích, Commit & Chọn file -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Chọn file &amp; cấu hình đẩy file</h2>
+            <p class="card-desc">Tự động mã hóa Base64 và ghi đè nếu file đã tồn tại trên nhánh mặc định.</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div class="field">
+            <label for="folderInput" class="label">Thư mục đích (tùy chọn)</label>
+            <div class="folder-controls">
+              <div class="folder-picker-row">
+                <select id="zeroFolderSelect" aria-label="Chọn thư mục con bên trong 0/">
+                  <option value="">-- Chọn thư mục trong 0/ (hoặc thư mục gốc) --</option>
+                  <option value="">(Thư mục gốc repo)</option>
+                </select>
+                <button type="button" id="refreshZeroFoldersBtn" class="btn-secondary" title="Làm mới danh sách thư mục con bên trong 0/">
+                  Làm mới 0/
+                </button>
+              </div>
+              <input
+                type="text"
+                id="folderInput"
+                placeholder="Để trống cho thư mục gốc, vd: 0/plugins hoặc nhập thủ công"
+                spellcheck="false"
+              />
+            </div>
+            <span id="zeroFolderHint" class="hint">Tự động lấy thư mục con trong <span class="code-inline">0/</span> khi xác thực repo.</span>
+          </div>
+          <div class="field">
+            <label for="commitMsgInput" class="label">Thông điệp commit (tùy chọn)</label>
+            <input
+              type="text"
+              id="commitMsgInput"
+              placeholder="Mặc định: Upload/Overwrite <tên file>"
+            />
+          </div>
+        </div>
+
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Kéo thả hoặc chọn nhiều file">
+          <input type="file" id="fileInput" multiple />
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+            <path d="M12 12v9"></path>
+            <path d="m16 16-4-4-4 4"></path>
+          </svg>
+          <p class="drop-title">Kéo thả file vào đây hoặc nhấn để chọn nhiều file</p>
+          <p class="drop-sub">Hỗ trợ tải mới và ghi đè trực tiếp lên GitHub</p>
+          <div class="ext-chips">
+            <span class="ext-chip">.jar</span>
+            <span class="ext-chip">.yml</span>
+            <span class="ext-chip">.html</span>
+            <span class="ext-chip">.json</span>
+            <span class="ext-chip">.txt</span>
+            <span class="ext-chip">.zip</span>
+            <span class="ext-chip">mọi định dạng</span>
+          </div>
+        </div>
+
+        <div class="list-header">
+          <span id="queueCountText" class="list-title">Hàng chờ: 0 file</span>
+          <button type="button" id="clearQueueBtn" class="btn-secondary btn-sm" disabled>Xóa tất cả</button>
+        </div>
+
+        <div id="queueContainer" class="list-stack">
+          <div class="empty-box">Chưa có file nào trong hàng chờ.</div>
+        </div>
+
+        <div class="progress-panel">
+          <div class="progress-col">
+            <div class="progress-top">
+              <span id="progressLabel">Sẵn sàng tải lên</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="cancelUploadBtn" class="btn-secondary btn-warning" disabled>Hủy tải lên</button>
+            <button type="button" id="startUploadBtn" class="btn-primary" disabled>Bắt đầu tải lên</button>
+          </div>
+        </div>
+
+        <div id="summaryBanner" class="banner-summary">
+          <span id="summaryBannerText">Đã tải lên 0 file trong phiên này.</span>
+          <button type="button" id="goBrowserBtn" class="btn-secondary btn-sm btn-success">
+            Xem file đã tải lên &amp; trên GitHub →
+          </button>
+        </div>
+      </div>
+
+      <!-- Khối Nhật ký từng file -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Nhật ký tải lên</h2>
+            <p class="card-desc">Trạng thái từng file, tải mới / ghi đè, link Raw / Blob và thông báo lỗi.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="downloadLogBtn" class="btn-secondary btn-sm" disabled>Tải file log (.txt / .log)</button>
+            <button type="button" id="clearLogBtn" class="btn-secondary btn-sm">Xóa nhật ký</button>
+          </div>
+        </div>
+
+        <div id="logContainer" class="list-stack">
+          <div class="empty-box">Chưa có nhật ký nào trong phiên này.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TRANG 2: FILE ĐÃ TẢI LÊN & TRÊN GITHUB
+         =================================================================== -->
+    <section id="pageBrowser" class="page-section" aria-label="Trang 2 - File đã tải lên và trên GitHub">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">File đã tải lên &amp; trên GitHub</h2>
+            <p class="card-desc">Duyệt thư mục, tìm kiếm, lọc đuôi file, copy link Raw/Blob, tải xuống và xóa file.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="refreshBtn" class="btn-secondary">Làm mới</button>
+          </div>
+        </div>
+
+        <div class="subtabs" role="tablist" aria-label="Tab danh sách file">
+          <button type="button" id="subtabSession" class="subtab-btn active" role="tab" aria-selected="true">
+            Đã tải lên phiên này (<span id="subtabSessionNum">0</span>)
+          </button>
+          <button type="button" id="subtabGitHub" class="subtab-btn" role="tab" aria-selected="false">
+            Duyệt trên GitHub
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <input
+            type="search"
+            id="searchFileInput"
+            placeholder="Tìm theo tên hoặc đường dẫn file (vd: app.jar, config.yml, index.html, data.json)..."
+            spellcheck="false"
+          />
+          <select id="extFilterSelect" aria-label="Lọc theo đuôi file">
+            <option value="all">Tất cả</option>
+            <option value=".jar">.jar</option>
+            <option value=".yml">.yml</option>
+            <option value=".html">.html</option>
+            <option value=".json">.json</option>
+            <option value="other">Khác</option>
+          </select>
+        </div>
+
+        <div id="breadcrumbBox" class="breadcrumb-box">
+          <div id="breadcrumbLinks" class="breadcrumb-links"></div>
+          <button type="button" id="pickDirBtn" class="btn-secondary btn-sm btn-success">
+            Dùng thư mục này làm đích
+          </button>
+        </div>
+
+        <div id="browserContainer" class="list-stack">
+          <div class="empty-box">Chưa có file nào được tải lên trong phiên này.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal xác nhận xóa file (không dùng window.confirm) -->
+  <div id="deleteModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-box">
+      <h3 id="deleteModalTitle" class="modal-title">Xác nhận xóa file</h3>
+      <p id="deleteModalDesc" class="modal-text">Bạn có chắc muốn xóa file này trên GitHub?</p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancelBtn" class="btn-secondary">Hủy</button>
+        <button type="button" id="modalConfirmBtn" class="btn-primary btn-danger">Xóa file</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Key localStorage DUY NHẤT: chỉ lưu GitHub Token khi bật "Lưu Token"
+      const TOKEN_STORAGE_KEY = "gh_file_uploader_token_v1";
+      const KNOWN_EXTS = [".jar", ".yml", ".html", ".json"];
+
+      const dom = {
+        tabUploadPage: document.getElementById("tabUploadPage"),
+        tabBrowserPage: document.getElementById("tabBrowserPage"),
+        queueBadgeNum: document.getElementById("queueBadgeNum"),
+        sessionBadgeNum: document.getElementById("sessionBadgeNum"),
+        pageUpload: document.getElementById("pageUpload"),
+        pageBrowser: document.getElementById("pageBrowser"),
+
+        authBadge: document.getElementById("authBadge"),
+        authBadgeText: document.getElementById("authBadgeText"),
+        tokenInput: document.getElementById("tokenInput"),
+        toggleTokenBtn: document.getElementById("toggleTokenBtn"),
+        saveTokenCheckbox: document.getElementById("saveTokenCheckbox"),
+        clearTokenBtn: document.getElementById("clearTokenBtn"),
+        authRepoBtn: document.getElementById("authRepoBtn"),
+
+        folderInput: document.getElementById("folderInput"),
+        zeroFolderSelect: document.getElementById("zeroFolderSelect"),
+        refreshZeroFoldersBtn: document.getElementById("refreshZeroFoldersBtn"),
+        zeroFolderHint: document.getElementById("zeroFolderHint"),
+        commitMsgInput: document.getElementById("commitMsgInput"),
+        dropzone: document.getElementById("dropzone"),
+        fileInput: document.getElementById("fileInput"),
+        queueCountText: document.getElementById("queueCountText"),
+        clearQueueBtn: document.getElementById("clearQueueBtn"),
+        queueContainer: document.getElementById("queueContainer"),
+
+        progressLabel: document.getElementById("progressLabel"),
+        progressPct: document.getElementById("progressPct"),
+        progressFill: document.getElementById("progressFill"),
+        cancelUploadBtn: document.getElementById("cancelUploadBtn"),
+        startUploadBtn: document.getElementById("startUploadBtn"),
+
+        summaryBanner: document.getElementById("summaryBanner"),
+        summaryBannerText: document.getElementById("summaryBannerText"),
+        goBrowserBtn: document.getElementById("goBrowserBtn"),
+
+        downloadLogBtn: document.getElementById("downloadLogBtn"),
+        clearLogBtn: document.getElementById("clearLogBtn"),
+        logContainer: document.getElementById("logContainer"),
+
+        refreshBtn: document.getElementById("refreshBtn"),
+        subtabSession: document.getElementById("subtabSession"),
+        subtabGitHub: document.getElementById("subtabGitHub"),
+        subtabSessionNum: document.getElementById("subtabSessionNum"),
+        searchFileInput: document.getElementById("searchFileInput"),
+        extFilterSelect: document.getElementById("extFilterSelect"),
+        breadcrumbBox: document.getElementById("breadcrumbBox"),
+        breadcrumbLinks: document.getElementById("breadcrumbLinks"),
+        pickDirBtn: document.getElementById("pickDirBtn"),
+        browserContainer: document.getElementById("browserContainer"),
+
+        deleteModal: document.getElementById("deleteModal"),
+        deleteModalDesc: document.getElementById("deleteModalDesc"),
+        modalCancelBtn: document.getElementById("modalCancelBtn"),
+        modalConfirmBtn: document.getElementById("modalConfirmBtn")
+      };
+
+      // Toàn bộ dữ liệu khác chỉ lưu trên RAM của trang hiện tại
+      const appState = {
+        page: "upload",           // "upload" | "browser"
+        subTab: "session",        // "session" | "github"
+        userLogin: "",
+        activeRepo: null,         // { full_name, owner, name, default_branch }
+        zeroSubfolders: [],       // Danh sách đường dẫn thư mục con bên trong 0/ (vd: ["0/a", "0/plugins"])
+        queue: [],                // { id, file, status: 'pending'|'uploading'|'success'|'error'|'cancelled' }
+        sessionFiles: [],         // Các file đã tải lên thành công trong phiên hiện tại
+        currentPath: "",          // Thư mục đang duyệt trên GitHub
+        repoItems: [],            // Danh sách mục từ Contents API
+        logs: [],                 // Nhật ký từng file
+        uploading: false,
+        cancelRequested: false,
+        pendingDelete: null
+      };
+
+      // =====================================================================
+      // HÀM TIỆN ÍCH
+      // =====================================================================
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatSize(bytes) {
+        if (typeof bytes !== "number" || bytes <= 0) return "0 B";
+        const units = ["B", "KB", "MB", "GB"];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+      }
+
+      function nowClock() {
+        try {
+          return new Date().toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+          });
+        } catch (_) {
+          return new Date().toISOString().slice(11, 19);
+        }
+      }
+
+      function cleanFolder(raw) {
+        return String(raw || "")
+          .trim()
+          .replace(/\\/g, "/")
+          .replace(/^\/+/, "")
+          .replace(/\/+$/, "");
+      }
+
+      function joinRepoPath(fileName) {
+        const folder = cleanFolder(dom.folderInput.value);
+        const name = String(fileName || "").replace(/^\/+/, "");
+        return folder ? `${folder}/${name}` : name;
+      }
+
+      function encodePath(path) {
+        return String(path || "")
+          .split("/")
+          .filter(Boolean)
+          .map(seg => encodeURIComponent(seg))
+          .join("/");
+      }
+
+      function extOf(name) {
+        const idx = String(name || "").lastIndexOf(".");
+        return idx > 0 ? name.slice(idx).toLowerCase() : "";
+      }
+
+      function ghHeaders(token) {
+        return {
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Authorization": `Bearer ${token}`
+        };
+      }
+
+      // Chuyển nội dung nhật ký HTML sang văn bản thuần rõ ràng để xuất file .log
+      function logHtmlToPlainText(html) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = String(html || "");
+        const links = Array.from(tmp.querySelectorAll("a"));
+        links.forEach(a => {
+          const href = a.getAttribute("href") || "";
+          const label = a.textContent || "Link";
+          if (href && label !== href) {
+            a.textContent = `${label} (${href})`;
+          }
+        });
+        return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+      }
+
+      function formatLogTimestampForFilename(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date();
+        const pad = n => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+      }
+
+      // =====================================================================
+      // LẤY DANH SÁCH THƯ MỤC CON BÊN TRONG THƯ MỤC 0/
+      // =====================================================================
+      function syncZeroSelectWithInput() {
+        const current = cleanFolder(dom.folderInput.value);
+        const options = Array.from(dom.zeroFolderSelect.options);
+        const matched = options.find(opt => opt.value === current);
+        dom.zeroFolderSelect.value = matched ? current : "";
+      }
+
+      function renderZeroSubfolderSelect(folders) {
+        const list = Array.isArray(folders) ? folders : [];
+        let html = `<option value="">-- Chọn thư mục trong 0/ (hoặc thư mục gốc) --</option>`;
+        html += `<option value="">(Thư mục gốc repo)</option>`;
+        for (const dirPath of list) {
+          html += `<option value="${esc(dirPath)}">${esc(dirPath)}</option>`;
+        }
+        dom.zeroFolderSelect.innerHTML = html;
+        syncZeroSelectWithInput();
+      }
+
+      async function loadZeroSubfolders() {
+        const token = dom.tokenInput.value.trim();
+        const repo = appState.activeRepo;
+
+        if (!token || !repo) {
+          appState.zeroSubfolders = [];
+          renderZeroSubfolderSelect([]);
+          dom.zeroFolderHint.innerHTML =
+            `Tự động lấy thư mục con trong <span class="code-inline">0/</span> khi xác thực repo.`;
+          return;
+        }
+
+        dom.refreshZeroFoldersBtn.disabled = true;
+        dom.refreshZeroFoldersBtn.textContent = "Đang tải...";
+
+        try {
+          const url = `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/contents/${encodePath("0")}?ref=${encodeURIComponent(repo.default_branch)}`;
+          const res = await fetch(url, { headers: ghHeaders(token) });
+
+          if (res.status === 404) {
+            appState.zeroSubfolders = [];
+            renderZeroSubfolderSelect([]);
+            dom.zeroFolderHint.innerHTML =
+              `Không tìm thấy thư mục <span class="code-inline">0/</span> trên <span class="code-inline">${esc(repo.full_name)}</span>. Bạn vẫn có thể chọn thư mục gốc hoặc nhập tay.`;
+            return;
+          }
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.message || `HTTP ${res.status}`);
+          }
+
+          const entries = Array.isArray(data) ? data : [data];
+          const subdirs = entries
+            .filter(entry => entry && entry.type === "dir")
+            .map(entry => {
+              const rawPath = cleanFolder(entry.path || `0/${entry.name}`);
+              return rawPath.startsWith("0/") ? rawPath : `0/${cleanFolder(entry.name)}`;
+            })
+            .sort((a, b) => a.localeCompare(b));
+
+          appState.zeroSubfolders = subdirs;
+          renderZeroSubfolderSelect(subdirs);
+          dom.zeroFolderHint.innerHTML = subdirs.length > 0
+            ? `Tìm thấy <span class="code-inline">${subdirs.length}</span> thư mục con trong <span class="code-inline">0/</span> (vd: <span class="code-inline">${esc(subdirs[0])}</span>).`
+            : `Thư mục <span class="code-inline">0/</span> hiện chưa có thư mục con nào. Có thể chọn gốc repo hoặc nhập tay.`;
+        } catch (err) {
+          dom.zeroFolderHint.textContent = `Không tải được thư mục 0/: ${err.message || "Lỗi API"}`;
+          pushLog("error", "Thư mục 0/", `Không thể đọc thư mục con bên trong <code>0/</code>: ${esc(err.message)}`);
+        } finally {
+          dom.refreshZeroFoldersBtn.disabled = false;
+          dom.refreshZeroFoldersBtn.textContent = "Làm mới 0/";
+        }
+      }
+
+      // =====================================================================
+      // LƯU & XÓA DUY NHẤT GITHUB TOKEN TRONG LOCALSTORAGE
+      // =====================================================================
+      function getSavedToken() {
+        try {
+          return localStorage.getItem(TOKEN_STORAGE_KEY) || "";
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function syncTokenStorage() {
+        const token = dom.tokenInput.value.trim();
+        try {
+          if (dom.saveTokenCheckbox.checked && token) {
+            localStorage.setItem(TOKEN_STORAGE_KEY, token);
+          } else {
+            localStorage.removeItem(TOKEN_STORAGE_KEY);
+          }
+        } catch (err) {
+          pushLog("error", "LocalStorage", `Không thể cập nhật Token: ${esc(err.message)}`);
+        }
+        updateAuthBadge();
+      }
+
+      function initTokenStorage() {
+        const saved = getSavedToken();
+        if (saved) {
+          dom.tokenInput.value = saved;
+          dom.saveTokenCheckbox.checked = true;
+        }
+        updateAuthBadge();
+      }
+
+      function handleClearSavedToken() {
+        try {
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
+        } catch (_) {
+          // Bỏ qua nếu bị chặn
+        }
+        dom.saveTokenCheckbox.checked = false;
+        dom.tokenInput.value = "";
+        appState.userLogin = "";
+        appState.activeRepo = null;
+        appState.zeroSubfolders = [];
+        appState.currentPath = "";
+        appState.repoItems = [];
+        renderZeroSubfolderSelect([]);
+        dom.zeroFolderHint.innerHTML =
+          `Tự động lấy thư mục con trong <span class="code-inline">0/</span> khi xác thực repo.`;
+        updateAuthBadge();
+        syncControls();
+        renderBrowser();
+        pushLog("info", "Token", "Đã xóa Token đã lưu.");
+      }
+
+      function updateAuthBadge() {
+        const saved = Boolean(getSavedToken());
+        if (appState.activeRepo) {
+          dom.authBadge.classList.add("connected");
+          dom.authBadgeText.textContent =
+            `${appState.userLogin || "OK"} • ${appState.activeRepo.full_name} (${appState.activeRepo.default_branch})${saved ? " • Đã lưu Token" : ""}`;
+        } else {
+          dom.authBadge.classList.remove("connected");
+          dom.authBadgeText.textContent = saved ? "Token đã lưu (chưa tải repo)" : "Chưa kết nối";
+        }
+      }
+
+      // =====================================================================
+      // CHUYỂN TRANG & TAB CON
+      // =====================================================================
+      function setPage(target) {
+        appState.page = target === "browser" ? "browser" : "upload";
+        const isBrowser = appState.page === "browser";
+
+        dom.pageUpload.classList.toggle("active", !isBrowser);
+        dom.pageBrowser.classList.toggle("active", isBrowser);
+
+        dom.tabUploadPage.classList.toggle("active", !isBrowser);
+        dom.tabUploadPage.setAttribute("aria-selected", String(!isBrowser));
+
+        dom.tabBrowserPage.classList.toggle("active", isBrowser);
+        dom.tabBrowserPage.setAttribute("aria-selected", String(isBrowser));
+
+        if (isBrowser) {
+          if (appState.subTab === "github" && appState.activeRepo && appState.repoItems.length === 0) {
+            loadGitHubDirectory(appState.currentPath);
+          } else {
+            renderBrowser();
+          }
+        }
+      }
+
+      function setSubTab(target) {
+        appState.subTab = target === "github" ? "github" : "session";
+        const isGh = appState.subTab === "github";
+
+        dom.subtabSession.classList.toggle("active", !isGh);
+        dom.subtabSession.setAttribute("aria-selected", String(!isGh));
+
+        dom.subtabGitHub.classList.toggle("active", isGh);
+        dom.subtabGitHub.setAttribute("aria-selected", String(isGh));
+
+        dom.breadcrumbBox.classList.toggle("visible", isGh);
+
+        if (isGh && appState.activeRepo && appState.repoItems.length === 0) {
+          loadGitHubDirectory(appState.currentPath);
+        } else {
+          renderBrowser();
+        }
+      }
+
+      // =====================================================================
+      // NHẬT KÝ & TÓM TẮT PHIÊN
+      // =====================================================================
+      function pushLog(type, title, htmlBody) {
+        appState.logs.unshift({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          type,
+          title,
+          htmlBody,
+          time: nowClock()
+        });
+        renderLogs();
+      }
+
+      function renderLogs() {
+        dom.downloadLogBtn.disabled = appState.logs.length === 0;
+
+        if (appState.logs.length === 0) {
+          dom.logContainer.innerHTML = `<div class="empty-box">Chưa có nhật ký nào trong phiên này.</div>`;
+          return;
+        }
+
+        dom.logContainer.innerHTML = appState.logs
+          .map(item => `
+            <div class="log-row ${esc(item.type)}">
+              <div class="log-top">
+                <span>${esc(item.title)}</span>
+                <span class="log-time">${esc(item.time)}</span>
+              </div>
+              <div class="log-msg">${item.htmlBody}</div>
+            </div>
+          `)
+          .join("");
+      }
+
+      function handleDownloadLogFile() {
+        if (appState.logs.length === 0) return;
+
+        const repoLabel = appState.activeRepo
+          ? `${appState.activeRepo.full_name} (${appState.activeRepo.default_branch})`
+          : "Chưa kết nối repo";
+        const chronological = [...appState.logs].reverse();
+
+        const lines = [
+          "=== GITHUB FILE UPLOAD LOG ===",
+          `Generated at : ${new Date().toISOString()}`,
+          `User         : ${appState.userLogin || "N/A"}`,
+          `Repository   : ${repoLabel}`,
+          `Total entries: ${chronological.length}`,
+          "=================================",
+          ""
+        ];
+
+        chronological.forEach((entry, idx) => {
+          const level = String(entry.type || "info").toUpperCase();
+          const detail = logHtmlToPlainText(entry.htmlBody);
+          lines.push(`[#${idx + 1}] [${entry.time}] [${level}] ${entry.title}`);
+          if (detail) {
+            lines.push(`      ${detail}`);
+          }
+          lines.push("");
+        });
+
+        const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const filename = `upload-log-${formatLogTimestampForFilename(new Date())}.log`;
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function refreshSummaryBanner(uploadedNow, errorNow, stopped) {
+        const total = appState.sessionFiles.length;
+        dom.sessionBadgeNum.textContent = String(total);
+        dom.subtabSessionNum.textContent = String(total);
+
+        if (total === 0 && uploadedNow === 0) {
+          dom.summaryBanner.classList.remove("visible");
+          return;
+        }
+
+        const errPart = errorNow > 0 ? `, ${errorNow} lỗi` : "";
+        const stopPart = stopped ? " (đã hủy)" : "";
+        dom.summaryBannerText.textContent =
+          `Vừa tải ${uploadedNow} file${errPart}${stopPart} • Tổng đã tải lên trong phiên: ${total} file.`;
+        dom.summaryBanner.classList.add("visible");
+      }
+
+      // =====================================================================
+      // XÁC THỰC & TỰ ĐỘNG CHỌN REPO ĐẦU TIÊN + NHÁNH MẶC ĐỊNH
+      // =====================================================================
+      async function handleAuthAndLoadRepo() {
+        const token = dom.tokenInput.value.trim();
+        if (!token) {
+          pushLog("error", "Thiếu Token", "Vui lòng nhập GitHub Personal Access Token.");
+          dom.tokenInput.focus();
+          return;
+        }
+
+        syncTokenStorage();
+        dom.authRepoBtn.disabled = true;
+        dom.authRepoBtn.textContent = "Đang xác thực...";
+
+        try {
+          const headers = ghHeaders(token);
+
+          const userRes = await fetch("https://api.github.com/user", { headers });
+          const userJson = await userRes.json().catch(() => ({}));
+          if (!userRes.ok) {
+            throw new Error(userJson.message || `Xác thực thất bại (HTTP ${userRes.status})`);
+          }
+
+          const reposRes = await fetch(
+            "https://api.github.com/user/repos?per_page=100&sort=updated",
+            { headers }
+          );
+          const reposJson = await reposRes.json().catch(() => ([]));
+          if (!reposRes.ok) {
+            throw new Error(reposJson.message || `Không lấy được repo (HTTP ${reposRes.status})`);
+          }
+
+          const list = Array.isArray(reposJson) ? reposJson : [];
+          if (list.length === 0) {
+            throw new Error("Tài khoản không có repository nào khả dụng.");
+          }
+
+          const first = list[0];
+          appState.userLogin = userJson.login || userJson.name || "user";
+          appState.activeRepo = {
+            full_name: first.full_name,
+            owner: first.owner && first.owner.login ? first.owner.login : first.full_name.split("/")[0],
+            name: first.name,
+            default_branch: first.default_branch || "main"
+          };
+          appState.currentPath = "";
+          appState.repoItems = [];
+
+          updateAuthBadge();
+          pushLog(
+            "success",
+            "Đã xác thực GitHub",
+            `Tài khoản <code>${esc(appState.userLogin)}</code> • Repository <code>${esc(appState.activeRepo.full_name)}</code> • Nhánh mặc định <code>${esc(appState.activeRepo.default_branch)}</code>.`
+          );
+
+          await loadZeroSubfolders();
+
+          if (appState.subTab === "github") {
+            await loadGitHubDirectory("");
+          }
+        } catch (err) {
+          appState.userLogin = "";
+          appState.activeRepo = null;
+          appState.zeroSubfolders = [];
+          appState.repoItems = [];
+          renderZeroSubfolderSelect([]);
+          updateAuthBadge();
+          pushLog("error", "Xác thực thất bại", esc(err.message || "Lỗi gọi GitHub API."));
+        } finally {
+          dom.authRepoBtn.disabled = false;
+          dom.authRepoBtn.textContent = "Xác thực & tải repo";
+          syncControls();
+          renderQueue();
+          renderBrowser();
+        }
+      }
+
+      // =====================================================================
+      // QUẢN LÝ HÀNG CHỜ FILE
+      // =====================================================================
+      function enqueueFiles(files) {
+        if (!files || files.length === 0 || appState.uploading) return;
+
+        let added = 0;
+        for (const f of files) {
+          const exists = appState.queue.some(
+            q =>
+              q.file.name === f.name &&
+              q.file.size === f.size &&
+              q.file.lastModified === f.lastModified
+          );
+          if (!exists) {
+            appState.queue.push({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+              file: f,
+              status: "pending"
+            });
+            added++;
+          }
+        }
+
+        if (added > 0) {
+          renderQueue();
+          syncControls();
+        }
+      }
+
+      function removeFromQueue(id) {
+        if (appState.uploading) return;
+        appState.queue = appState.queue.filter(q => q.id !== id);
+        renderQueue();
+        syncControls();
+      }
+
+      function clearAllQueue() {
+        if (appState.uploading) return;
+        appState.queue = [];
+        renderQueue();
+        syncControls();
+        setProgressUI(0, 0, "Sẵn sàng tải lên");
+      }
+
+      function syncControls() {
+        const hasQueue = appState.queue.length > 0;
+        dom.queueBadgeNum.textContent = String(appState.queue.length);
+        dom.queueCountText.textContent = `Hàng chờ: ${appState.queue.length} file`;
+        dom.clearQueueBtn.disabled = !hasQueue || appState.uploading;
+        dom.startUploadBtn.disabled = !hasQueue || appState.uploading;
+        dom.cancelUploadBtn.disabled = !appState.uploading || appState.cancelRequested;
+      }
+
+      function labelOfStatus(status) {
+        switch (status) {
+          case "uploading": return "Đang đẩy";
+          case "success": return "Thành công";
+          case "error": return "Lỗi";
+          case "cancelled": return "Đã hủy";
+          default: return "Chờ đẩy";
+        }
+      }
+
+      function renderQueue() {
+        if (appState.queue.length === 0) {
+          dom.queueContainer.innerHTML = `<div class="empty-box">Chưa có file nào trong hàng chờ.</div>`;
+          return;
+        }
+
+        dom.queueContainer.innerHTML = appState.queue
+          .map(item => {
+            const dest = joinRepoPath(item.file.name);
+            return `
+              <div class="queue-row">
+                <div class="row-main">
+                  <div class="row-title-line">
+                    <span class="row-name">${esc(item.file.name)}</span>
+                    <span class="row-size">${esc(formatSize(item.file.size))}</span>
+                    <span class="state-tag ${esc(item.status)}">${esc(labelOfStatus(item.status))}</span>
+                  </div>
+                  <div class="row-sub">Đường dẫn đích: ${esc(dest)}</div>
+                </div>
+                <button
+                  type="button"
+                  class="btn-secondary btn-sm btn-danger remove-q-btn"
+                  data-id="${esc(item.id)}"
+                  ${appState.uploading ? "disabled" : ""}
+                >Xóa</button>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // =====================================================================
+      // BASE64 & GITHUB CONTENTS API
+      // =====================================================================
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const bytes = new Uint8Array(reader.result);
+            const step = 0x8000;
+            let bin = "";
+            for (let i = 0; i < bytes.length; i += step) {
+              bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+            }
+            resolve(btoa(bin));
+          };
+          reader.onerror = () => reject(new Error(`Không thể đọc file "${file.name}".`));
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      async function fetchExistingSha({ token, owner, repo, branch, path }) {
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodePath(path)}?ref=${encodeURIComponent(branch)}`;
+        const res = await fetch(url, { headers: ghHeaders(token) });
+        if (res.status === 404) return null;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.message || `Không kiểm tra được file hiện có (HTTP ${res.status})`);
+        }
+        return data && data.sha ? data.sha : null;
+      }
+
+      async function putFileContent({ token, owner, repo, branch, path, base64, sha, customMsg, fileName }) {
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodePath(path)}`;
+        const defaultMsg = `${sha ? "Overwrite" : "Upload"} ${fileName}`;
+        const body = {
+          message: customMsg ? customMsg : defaultMsg,
+          content: base64,
+          branch
+        };
+        if (sha) body.sha = sha;
+
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: {
+            ...ghHeaders(token),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
+
+        const htmlUrl = (data.content && data.content.html_url) ||
+          `https://github.com/${owner}/${repo}/blob/${branch}/${path}`;
+        const rawUrl = (data.content && data.content.download_url) ||
+          `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${encodePath(path)}`;
+        const newSha = (data.content && data.content.sha) || "";
+
+        return {
+          overwritten: Boolean(sha),
+          htmlUrl,
+          rawUrl,
+          sha: newSha
+        };
+      }
+
+      async function deleteGitHubFile({ token, owner, repo, branch, path, sha }) {
+        let targetSha = sha;
+        if (!targetSha) {
+          targetSha = await fetchExistingSha({ token, owner, repo, branch, path });
+        }
+        if (!targetSha) {
+          throw new Error("Không tìm thấy SHA để xóa file.");
+        }
+
+        const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodePath(path)}`;
+        const res = await fetch(url, {
+          method: "DELETE",
+          headers: {
+            ...ghHeaders(token),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: `Delete ${path}`,
+            sha: targetSha,
+            branch
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
+      }
+
+      // =====================================================================
+      // TIẾN TRÌNH ĐẨY FILE HÀNG LOẠT
+      // =====================================================================
+      function setProgressUI(done, total, label) {
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        dom.progressFill.style.width = `${pct}%`;
+        dom.progressPct.textContent = `${pct}%`;
+        if (label) dom.progressLabel.textContent = label;
+      }
+
+      async function handleStartUpload() {
+        if (appState.uploading) return;
+
+        const token = dom.tokenInput.value.trim();
+        if (!token) {
+          pushLog("error", "Thiếu Token", "Vui lòng nhập GitHub Token.");
+          dom.tokenInput.focus();
+          return;
+        }
+        if (appState.queue.length === 0) {
+          pushLog("error", "Hàng chờ trống", "Vui lòng chọn file để tải lên.");
+          return;
+        }
+
+        syncTokenStorage();
+        appState.uploading = true;
+        appState.cancelRequested = false;
+        syncControls();
+        renderQueue();
+
+        try {
+          if (!appState.activeRepo) {
+            setProgressUI(0, appState.queue.length, "Đang xác thực tài khoản & repository...");
+            const headers = ghHeaders(token);
+            const userRes = await fetch("https://api.github.com/user", { headers });
+            const userJson = await userRes.json().catch(() => ({}));
+            if (!userRes.ok) {
+              throw new Error(userJson.message || `Xác thực thất bại (HTTP ${userRes.status})`);
+            }
+
+            const reposRes = await fetch("https://api.github.com/user/repos?per_page=100&sort=updated", { headers });
+            const reposJson = await reposRes.json().catch(() => ([]));
+            if (!reposRes.ok) {
+              throw new Error(reposJson.message || `Không lấy được repo (HTTP ${reposRes.status})`);
+            }
+
+            const list = Array.isArray(reposJson) ? reposJson : [];
+            if (list.length === 0) {
+              throw new Error("Tài khoản không có repository nào.");
+            }
+
+            const first = list[0];
+            appState.userLogin = userJson.login || userJson.name || "user";
+            appState.activeRepo = {
+              full_name: first.full_name,
+              owner: first.owner && first.owner.login ? first.owner.login : first.full_name.split("/")[0],
+              name: first.name,
+              default_branch: first.default_branch || "main"
+            };
+            updateAuthBadge();
+            await loadZeroSubfolders();
+          }
+
+          const repo = appState.activeRepo;
+          const branch = repo.default_branch;
+          const customMsg = dom.commitMsgInput.value.trim();
+          const batch = [...appState.queue];
+          const total = batch.length;
+          let ok = 0;
+          let fail = 0;
+
+          setProgressUI(0, total, `Đang đẩy ${total} file lên ${repo.full_name} (${branch})...`);
+
+          for (let i = 0; i < total; i++) {
+            if (appState.cancelRequested) {
+              for (let j = i; j < total; j++) {
+                if (batch[j].status === "pending") batch[j].status = "cancelled";
+              }
+              renderQueue();
+              pushLog("info", "Đã hủy tải lên", `Đã hủy tại file ${i + 1}/${total}.`);
+              break;
+            }
+
+            const item = batch[i];
+            const file = item.file;
+            const destPath = joinRepoPath(file.name);
+
+            item.status = "uploading";
+            renderQueue();
+            setProgressUI(i, total, `Đang tải (${i + 1}/${total}): ${file.name}`);
+
+            try {
+              const base64 = await fileToBase64(file);
+              if (appState.cancelRequested) {
+                item.status = "cancelled";
+                renderQueue();
+                pushLog("info", "Đã hủy tải lên", `Đã dừng trước khi đẩy <code>${esc(file.name)}</code>.`);
+                break;
+              }
+
+              const sha = await fetchExistingSha({
+                token,
+                owner: repo.owner,
+                repo: repo.name,
+                branch,
+                path: destPath
+              });
+
+              const res = await putFileContent({
+                token,
+                owner: repo.owner,
+                repo: repo.name,
+                branch,
+                path: destPath,
+                base64,
+                sha,
+                customMsg,
+                fileName: file.name
+              });
+
+              item.status = "success";
+              ok++;
+              const actionText = res.overwritten ? "Ghi đè" : "Tải mới";
+
+              appState.sessionFiles.unshift({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                name: file.name,
+                path: destPath,
+                size: file.size,
+                repoFullName: repo.full_name,
+                owner: repo.owner,
+                repoName: repo.name,
+                branch,
+                sha: res.sha,
+                rawUrl: res.rawUrl,
+                htmlUrl: res.htmlUrl,
+                actionText,
+                time: nowClock()
+              });
+
+              pushLog(
+                "success",
+                `${file.name} → ${destPath}`,
+                `${actionText} thành công trên <code>${esc(repo.full_name)}@${esc(branch)}</code> • ` +
+                `<a href="${esc(res.rawUrl)}" target="_blank" rel="noopener noreferrer">Raw</a> • ` +
+                `<a href="${esc(res.htmlUrl)}" target="_blank" rel="noopener noreferrer">Blob</a>`
+              );
+            } catch (err) {
+              item.status = "error";
+              fail++;
+              pushLog("error", `${file.name} → ${destPath}`, `Lỗi: ${esc(err.message || "Không xác định")}`);
+            }
+
+            renderQueue();
+            setProgressUI(i + 1, total);
+          }
+
+          const stopped = appState.cancelRequested;
+          appState.uploading = false;
+          appState.cancelRequested = false;
+          appState.queue = appState.queue.filter(item => item.status !== "success");
+          renderQueue();
+          syncControls();
+
+          if (stopped) {
+            dom.progressLabel.textContent = `Đã hủy (${ok} thành công, ${fail} lỗi).`;
+          } else if (fail === 0) {
+            dom.progressLabel.textContent = `Hoàn tất! Đã tải ${ok}/${total} file.`;
+          } else {
+            dom.progressLabel.textContent = `Hoàn tất: ${ok} thành công, ${fail} lỗi.`;
+          }
+
+          refreshSummaryBanner(ok, fail, stopped);
+
+          if (appState.activeRepo) {
+            await loadZeroSubfolders();
+            await loadGitHubDirectory(appState.currentPath);
+          }
+        } catch (err) {
+          appState.uploading = false;
+          appState.cancelRequested = false;
+          syncControls();
+          renderQueue();
+          dom.progressLabel.textContent = "Tải lên thất bại";
+          pushLog("error", "Lỗi tải lên", esc(err.message || "Không thể kết nối GitHub."));
+        }
+      }
+
+      // =====================================================================
+      // TRANG 2: DUYỆT GITHUB, TÌM KIẾM, LỌC, TẢI XUỐNG, COPY & XÓA
+      // =====================================================================
+      async function loadGitHubDirectory(dir) {
+        const token = dom.tokenInput.value.trim();
+        const repo = appState.activeRepo;
+        if (!token || !repo) {
+          appState.repoItems = [];
+          renderBrowser();
+          return;
+        }
+
+        const normalized = cleanFolder(dir);
+        appState.currentPath = normalized;
+
+        dom.refreshBtn.disabled = true;
+        dom.refreshBtn.textContent = "Đang tải...";
+
+        try {
+          const encoded = encodePath(normalized);
+          const url = encoded
+            ? `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/contents/${encoded}?ref=${encodeURIComponent(repo.default_branch)}`
+            : `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/contents?ref=${encodeURIComponent(repo.default_branch)}`;
+
+          const res = await fetch(url, { headers: ghHeaders(token) });
+          if (res.status === 404 && !normalized) {
+            appState.repoItems = [];
+            renderBrowser();
+            return;
+          }
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.message || `HTTP ${res.status}`);
+          }
+
+          const items = Array.isArray(data) ? data : [data];
+          items.sort((a, b) => {
+            if (a.type === b.type) return a.name.localeCompare(b.name);
+            return a.type === "dir" ? -1 : 1;
+          });
+
+          appState.repoItems = items;
+          renderBrowser();
+        } catch (err) {
+          pushLog("error", "Duyệt GitHub", esc(err.message || "Lỗi tải danh sách file."));
+          renderBrowser();
+        } finally {
+          dom.refreshBtn.disabled = false;
+          dom.refreshBtn.textContent = "Làm mới";
+        }
+      }
+
+      function renderBreadcrumb() {
+        const parts = appState.currentPath ? appState.currentPath.split("/").filter(Boolean) : [];
+        let html = `<button type="button" class="crumb-btn" data-dir="">root</button>`;
+        let acc = "";
+
+        parts.forEach((seg, idx) => {
+          acc = acc ? `${acc}/${seg}` : seg;
+          html += `<span>/</span>`;
+          if (idx === parts.length - 1) {
+            html += `<span class="crumb-now">${esc(seg)}</span>`;
+          } else {
+            html += `<button type="button" class="crumb-btn" data-dir="${esc(acc)}">${esc(seg)}</button>`;
+          }
+        });
+
+        dom.breadcrumbLinks.innerHTML = html;
+      }
+
+      function matchFilter(name, path, isDir) {
+        const query = dom.searchFileInput.value.trim().toLowerCase();
+        const filterVal = dom.extFilterSelect.value;
+        const extension = extOf(name);
+
+        if (filterVal !== "all") {
+          if (isDir) return false;
+          if (filterVal === "other") {
+            if (KNOWN_EXTS.includes(extension)) return false;
+          } else if (extension !== filterVal) {
+            return false;
+          }
+        }
+
+        if (query) {
+          const hay = `${name} ${path}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+
+        return true;
+      }
+
+      function renderBrowser() {
+        refreshSummaryBanner(0, 0, false);
+
+        if (appState.subTab === "session") {
+          renderSessionList();
+        } else {
+          renderGitHubList();
+        }
+      }
+
+      function renderSessionList() {
+        const list = appState.sessionFiles.filter(f => matchFilter(f.name, f.path, false));
+
+        if (appState.sessionFiles.length === 0) {
+          dom.browserContainer.innerHTML = `<div class="empty-box">Chưa có file nào được tải lên trong phiên này.</div>`;
+          return;
+        }
+
+        if (list.length === 0) {
+          dom.browserContainer.innerHTML = `<div class="empty-box">Không có file nào khớp bộ lọc tìm kiếm.</div>`;
+          return;
+        }
+
+        dom.browserContainer.innerHTML = list
+          .map(f => {
+            const e = extOf(f.name);
+            const tag = e ? e.replace(".", "").toUpperCase().slice(0, 4) : "FILE";
+            return `
+              <div class="browser-row">
+                <div class="browser-left">
+                  <div class="kind-badge">${esc(tag)}</div>
+                  <div class="browser-info">
+                    <div class="browser-name-btn">${esc(f.name)} <span class="state-tag success">${esc(f.actionText)}</span></div>
+                    <div class="browser-meta">${esc(f.repoFullName)}@${esc(f.branch)} • ${esc(f.path)} • ${esc(formatSize(f.size))} • ${esc(f.time)}</div>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn-secondary btn-sm copy-link" data-url="${esc(f.rawUrl)}" data-label="Raw">Copy Raw</button>
+                  <button type="button" class="btn-secondary btn-sm copy-link" data-url="${esc(f.htmlUrl)}" data-label="Blob">Copy Blob</button>
+                  <button type="button" class="btn-secondary btn-sm dl-session" data-id="${esc(f.id)}">Tải xuống</button>
+                  <button type="button" class="btn-secondary btn-sm btn-danger del-session" data-id="${esc(f.id)}">Xóa</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderGitHubList() {
+        if (!appState.activeRepo) {
+          dom.breadcrumbLinks.innerHTML = `<span class="hint">Chưa xác thực repository.</span>`;
+          dom.browserContainer.innerHTML = `<div class="empty-box">Nhấn "Xác thực &amp; tải repo" ở Trang 1 để duyệt file trên GitHub.</div>`;
+          return;
+        }
+
+        renderBreadcrumb();
+        const repo = appState.activeRepo;
+        const list = appState.repoItems.filter(it => matchFilter(it.name, it.path, it.type === "dir"));
+
+        if (list.length === 0) {
+          dom.browserContainer.innerHTML = `<div class="empty-box">Không có mục nào khớp với tìm kiếm hoặc bộ lọc.</div>`;
+          return;
+        }
+
+        dom.browserContainer.innerHTML = list
+          .map(it => {
+            const isDir = it.type === "dir";
+            const e = extOf(it.name);
+            const tag = isDir ? "DIR" : (e ? e.replace(".", "").toUpperCase().slice(0, 4) : "FILE");
+            const blobUrl = it.html_url || `https://github.com/${repo.owner}/${repo.name}/blob/${repo.default_branch}/${it.path}`;
+            const rawUrl = it.download_url || `https://raw.githubusercontent.com/${repo.owner}/${repo.name}/${encodeURIComponent(repo.default_branch)}/${encodePath(it.path)}`;
+            const meta = isDir ? `Thư mục • ${it.path}` : `${formatSize(it.size)} • ${it.path}`;
+
+            return `
+              <div class="browser-row">
+                <div class="browser-left">
+                  <div class="kind-badge ${isDir ? "dir" : ""}">${esc(tag)}</div>
+                  <div class="browser-info">
+                    <button
+                      type="button"
+                      class="browser-name-btn ${isDir ? "dir-btn open-dir" : ""}"
+                      data-dir="${esc(it.path)}"
+                    >${esc(it.name)}</button>
+                    <div class="browser-meta">${esc(meta)}</div>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  ${isDir ? `
+                    <button type="button" class="btn-secondary btn-sm open-dir" data-dir="${esc(it.path)}">Mở</button>
+                    <button type="button" class="btn-secondary btn-sm btn-success pick-dir-item" data-dir="${esc(it.path)}">Chọn làm đích</button>
+                  ` : `
+                    <button type="button" class="btn-secondary btn-sm copy-link" data-url="${esc(rawUrl)}" data-label="Raw">Copy Raw</button>
+                    <button type="button" class="btn-secondary btn-sm copy-link" data-url="${esc(blobUrl)}" data-label="Blob">Copy Blob</button>
+                    <button type="button" class="btn-secondary btn-sm dl-gh" data-path="${esc(it.path)}">Tải xuống</button>
+                    <button
+                      type="button"
+                      class="btn-secondary btn-sm btn-danger del-gh"
+                      data-path="${esc(it.path)}"
+                      data-sha="${esc(it.sha || "")}"
+                    >Xóa</button>
+                  `}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      async function downloadFileFromGitHub({ name, path, rawUrl, owner, repoName, branch }) {
+        const token = dom.tokenInput.value.trim();
+        const url = rawUrl ||
+          `https://raw.githubusercontent.com/${owner}/${repoName}/${encodeURIComponent(branch)}/${encodePath(path)}`;
+        const headers = token ? { "Authorization": `Bearer ${token}` } : {};
+        const res = await fetch(url, { headers });
+        if (!res.ok) {
+          throw new Error(`Không tải được file (HTTP ${res.status})`);
+        }
+        const blob = await res.blob();
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = objUrl;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
+      }
+
+      function copyToClipboard(text, btn, label) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand("copy");
+          if (btn) {
+            const prev = btn.textContent;
+            btn.textContent = `Đã copy ${label}`;
+            setTimeout(() => {
+              btn.textContent = prev;
+            }, 1300);
+          }
+        } finally {
+          document.body.removeChild(area);
+        }
+      }
+
+      // =====================================================================
+      // MODAL XÁC NHẬN XÓA
+      // =====================================================================
+      function askDelete(desc, onConfirm) {
+        appState.pendingDelete = onConfirm;
+        dom.deleteModalDesc.textContent = desc;
+        dom.deleteModal.classList.add("open");
+      }
+
+      function closeDeleteModal() {
+        appState.pendingDelete = null;
+        dom.deleteModal.classList.remove("open");
+      }
+
+      // =====================================================================
+      // SỰ KIỆN
+      // =====================================================================
+      function bindEvents() {
+        dom.tabUploadPage.addEventListener("click", () => setPage("upload"));
+        dom.tabBrowserPage.addEventListener("click", () => setPage("browser"));
+        dom.goBrowserBtn.addEventListener("click", () => setPage("browser"));
+
+        dom.subtabSession.addEventListener("click", () => setSubTab("session"));
+        dom.subtabGitHub.addEventListener("click", () => setSubTab("github"));
+
+        dom.tokenInput.addEventListener("input", () => syncTokenStorage());
+        dom.saveTokenCheckbox.addEventListener("change", () => syncTokenStorage());
+
+        dom.toggleTokenBtn.addEventListener("click", () => {
+          const isPwd = dom.tokenInput.type === "password";
+          dom.tokenInput.type = isPwd ? "text" : "password";
+          dom.toggleTokenBtn.textContent = isPwd ? "Ẩn" : "Hiện";
+        });
+
+        dom.clearTokenBtn.addEventListener("click", handleClearSavedToken);
+        dom.authRepoBtn.addEventListener("click", handleAuthAndLoadRepo);
+
+        dom.zeroFolderSelect.addEventListener("change", () => {
+          dom.folderInput.value = dom.zeroFolderSelect.value;
+          if (appState.queue.length > 0) renderQueue();
+        });
+
+        dom.refreshZeroFoldersBtn.addEventListener("click", async () => {
+          if (!appState.activeRepo) {
+            await handleAuthAndLoadRepo();
+          } else {
+            await loadZeroSubfolders();
+          }
+        });
+
+        dom.folderInput.addEventListener("input", () => {
+          syncZeroSelectWithInput();
+          if (appState.queue.length > 0) renderQueue();
+        });
+
+        dom.dropzone.addEventListener("click", (e) => {
+          if (e.target !== dom.fileInput && !appState.uploading) {
+            dom.fileInput.click();
+          }
+        });
+
+        dom.dropzone.addEventListener("keydown", (e) => {
+          if ((e.key === "Enter" || e.key === " ") && !appState.uploading) {
+            e.preventDefault();
+            dom.fileInput.click();
+          }
+        });
+
+        dom.fileInput.addEventListener("change", (e) => {
+          enqueueFiles(e.target.files);
+          dom.fileInput.value = "";
+        });
+
+        ["dragenter", "dragover"].forEach(ev => {
+          dom.dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!appState.uploading) dom.dropzone.classList.add("dragover");
+          });
+        });
+
+        ["dragleave", "drop"].forEach(ev => {
+          dom.dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dom.dropzone.classList.remove("dragover");
+          });
+        });
+
+        dom.dropzone.addEventListener("drop", (e) => {
+          if (!appState.uploading && e.dataTransfer && e.dataTransfer.files) {
+            enqueueFiles(e.dataTransfer.files);
+          }
+        });
+
+        dom.queueContainer.addEventListener("click", (e) => {
+          const btn = e.target.closest(".remove-q-btn");
+          if (btn && btn.dataset.id) removeFromQueue(btn.dataset.id);
+        });
+
+        dom.clearQueueBtn.addEventListener("click", clearAllQueue);
+        dom.startUploadBtn.addEventListener("click", handleStartUpload);
+
+        dom.cancelUploadBtn.addEventListener("click", () => {
+          if (appState.uploading && !appState.cancelRequested) {
+            appState.cancelRequested = true;
+            dom.progressLabel.textContent = "Đang hủy tải lên...";
+            syncControls();
+          }
+        });
+
+        dom.downloadLogBtn.addEventListener("click", handleDownloadLogFile);
+
+        dom.clearLogBtn.addEventListener("click", () => {
+          appState.logs = [];
+          renderLogs();
+        });
+
+        dom.searchFileInput.addEventListener("input", () => renderBrowser());
+        dom.extFilterSelect.addEventListener("change", () => renderBrowser());
+
+        dom.refreshBtn.addEventListener("click", async () => {
+          if (appState.subTab === "github") {
+            if (!appState.activeRepo) {
+              await handleAuthAndLoadRepo();
+            } else {
+              await loadGitHubDirectory(appState.currentPath);
+            }
+          } else {
+            renderBrowser();
+          }
+        });
+
+        dom.breadcrumbLinks.addEventListener("click", async (e) => {
+          const btn = e.target.closest(".crumb-btn");
+          if (btn && btn.dataset.dir !== undefined) {
+            await loadGitHubDirectory(btn.dataset.dir);
+          }
+        });
+
+        dom.pickDirBtn.addEventListener("click", () => {
+          dom.folderInput.value = appState.currentPath || "";
+          syncZeroSelectWithInput();
+          if (appState.queue.length > 0) renderQueue();
+          setPage("upload");
+          pushLog("info", "Thư mục đích", `Đã chọn <code>${esc(appState.currentPath || "(thư mục gốc)")}</code>.`);
+        });
+
+        dom.browserContainer.addEventListener("click", async (e) => {
+          const openDir = e.target.closest(".open-dir");
+          if (openDir && openDir.dataset.dir !== undefined) {
+            await loadGitHubDirectory(openDir.dataset.dir);
+            return;
+          }
+
+          const pickItemDir = e.target.closest(".pick-dir-item");
+          if (pickItemDir && pickItemDir.dataset.dir !== undefined) {
+            dom.folderInput.value = pickItemDir.dataset.dir;
+            syncZeroSelectWithInput();
+            if (appState.queue.length > 0) renderQueue();
+            setPage("upload");
+            pushLog("info", "Thư mục đích", `Đã chọn <code>${esc(pickItemDir.dataset.dir)}</code>.`);
+            return;
+          }
+
+          const copyBtn = e.target.closest(".copy-link");
+          if (copyBtn && copyBtn.dataset.url) {
+            copyToClipboard(copyBtn.dataset.url, copyBtn, copyBtn.dataset.label || "Link");
+            return;
+          }
+
+          const dlSession = e.target.closest(".dl-session");
+          if (dlSession && dlSession.dataset.id) {
+            const f = appState.sessionFiles.find(x => x.id === dlSession.dataset.id);
+            if (!f) return;
+            dlSession.disabled = true;
+            try {
+              await downloadFileFromGitHub(f);
+              pushLog("info", "Tải xuống", `Đã tải file <code>${esc(f.name)}</code>.`);
+            } catch (err) {
+              pushLog("error", "Tải xuống lỗi", esc(err.message));
+            } finally {
+              dlSession.disabled = false;
+            }
+            return;
+          }
+
+          const dlGh = e.target.closest(".dl-gh");
+          if (dlGh && dlGh.dataset.path && appState.activeRepo) {
+            const entry = appState.repoItems.find(x => x.path === dlGh.dataset.path);
+            if (!entry) return;
+            dlGh.disabled = true;
+            try {
+              await downloadFileFromGitHub({
+                name: entry.name,
+                path: entry.path,
+                rawUrl: entry.download_url,
+                owner: appState.activeRepo.owner,
+                repoName: appState.activeRepo.name,
+                branch: appState.activeRepo.default_branch
+              });
+              pushLog("info", "Tải xuống", `Đã tải file <code>${esc(entry.name)}</code>.`);
+            } catch (err) {
+              pushLog("error", "Tải xuống lỗi", esc(err.message));
+            } finally {
+              dlGh.disabled = false;
+            }
+            return;
+          }
+
+          const delSession = e.target.closest(".del-session");
+          if (delSession && delSession.dataset.id) {
+            const f = appState.sessionFiles.find(x => x.id === delSession.dataset.id);
+            if (!f) return;
+            askDelete(
+              `Xóa file "${f.path}" trên ${f.repoFullName} (${f.branch})?`,
+              async () => {
+                const token = dom.tokenInput.value.trim();
+                if (!token) {
+                  pushLog("error", "Thiếu Token", "Cần GitHub Token để xóa file.");
+                  return;
+                }
+                await deleteGitHubFile({
+                  token,
+                  owner: f.owner,
+                  repo: f.repoName,
+                  branch: f.branch,
+                  path: f.path,
+                  sha: f.sha
+                });
+                appState.sessionFiles = appState.sessionFiles.filter(x => x.id !== f.id);
+                pushLog("success", "Đã xóa file", `Đã xóa <code>${esc(f.path)}</code> trên GitHub.`);
+                if (appState.activeRepo) {
+                  await loadGitHubDirectory(appState.currentPath);
+                }
+                renderBrowser();
+              }
+            );
+            return;
+          }
+
+          const delGh = e.target.closest(".del-gh");
+          if (delGh && delGh.dataset.path && appState.activeRepo) {
+            const repo = appState.activeRepo;
+            const filePath = delGh.dataset.path;
+            const sha = delGh.dataset.sha || "";
+            askDelete(
+              `Xóa file "${filePath}" khỏi ${repo.full_name} (${repo.default_branch})?`,
+              async () => {
+                const token = dom.tokenInput.value.trim();
+                if (!token) {
+                  pushLog("error", "Thiếu Token", "Cần GitHub Token để xóa file.");
+                  return;
+                }
+                await deleteGitHubFile({
+                  token,
+                  owner: repo.owner,
+                  repo: repo.name,
+                  branch: repo.default_branch,
+                  path: filePath,
+                  sha
+                });
+                appState.sessionFiles = appState.sessionFiles.filter(
+                  x => !(x.repoFullName === repo.full_name && x.path === filePath)
+                );
+                pushLog("success", "Đã xóa file", `Đã xóa <code>${esc(filePath)}</code> trên GitHub.`);
+                await loadGitHubDirectory(appState.currentPath);
+                renderBrowser();
+              }
+            );
+          }
+        });
+
+        dom.modalCancelBtn.addEventListener("click", closeDeleteModal);
+        dom.deleteModal.addEventListener("click", (e) => {
+          if (e.target === dom.deleteModal) closeDeleteModal();
+        });
+
+        dom.modalConfirmBtn.addEventListener("click", async () => {
+          const action = appState.pendingDelete;
+          closeDeleteModal();
+          if (typeof action === "function") {
+            try {
+              await action();
+            } catch (err) {
+              pushLog("error", "Xóa file thất bại", esc(err.message || "Lỗi không xác định"));
+            }
+          }
+        });
+      }
+
+      // Khởi tạo ứng dụng
+      initTokenStorage();
+      renderZeroSubfolderSelect([]);
+      bindEvents();
+      renderQueue();
+      renderLogs();
+      renderBrowser();
+      syncControls();
+    })();
+  </script>
+</body>
+</html>
