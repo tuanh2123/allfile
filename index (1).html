@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tuanh2123/allfile — Hệ thống quản lý file GitHub</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--accent-soft); border: 1px solid rgba(59, 130, 246, 0.35);
+      display: grid; place-items: center; font-weight: 700; color: #60a5fa;
+    }
+
+    h1 { font-size: 1.25rem; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 0.88rem; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--panel-2);
+      color: var(--text); text-decoration: none; cursor: pointer;
+      font-size: 0.9rem; font-weight: 600; transition: 0.15s;
+    }
+    .btn:hover { border-color: #3b4c6e; background: #1e2940; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger { background: var(--err-soft); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 18px;
+    }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    input[type="text"], input[type="password"] {
+      flex: 1; min-width: 220px; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--panel-2);
+      color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge {
+      font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+    .badge.err { background: var(--err-soft); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .grid-2 .card { margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+
+    h2 { font-size: 1.3rem; margin-bottom: 8px; }
+    h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    p { color: var(--muted); font-size: 0.9rem; margin-bottom: 10px; }
+
+    ul { list-style: none; display: grid; gap: 6px; font-size: 0.88rem; color: #cbd5e1; }
+    ul li::before { content: "• "; color: #60a5fa; font-weight: 700; }
+
+    code {
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 1px 6px; border-radius: 6px; font-size: 0.84em; color: #93c5fd;
+    }
+
+    footer {
+      text-align: center; color: var(--muted); font-size: 0.84rem;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AF</div>
+        <div>
+          <h1>tuanh2123/allfile</h1>
+          <div class="sub">Quản lý &amp; tải file trực tiếp qua GitHub Contents REST API</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="btn" href="./index.html">Giới thiệu</a>
+        <a class="btn btn-primary" href="./upload.html">Tải lên file</a>
+        <a class="btn" href="./files.html">File đã tải lên &amp; trên GitHub</a>
+      </nav>
+    </header>
+
+    <!-- Nhập token 1 lần dùng chung cho cả upload.html và files.html -->
+    <section class="card">
+      <div class="badges">
+        <span class="badge ok">Repo: tuanh2123/allfile</span>
+        <span class="badge">Không backend</span>
+        <span class="badge" id="tokenBadge">Token: chưa thiết lập</span>
+      </div>
+      <h3>Thiết lập GitHub Token dùng chung (nhập 1 lần)</h3>
+      <p>
+        Nhập Personal Access Token tại đây (hoặc ở bất kỳ trang nào trong bộ công cụ): hệ thống lưu tự động vào trình duyệt và dùng chung cho cả <code>upload.html</code> lẫn <code>files.html</code>.
+      </p>
+      <div class="row">
+        <input type="password" id="tokenInput" placeholder="ghp_... hoặc github_pat_..." />
+        <button class="btn" type="button" id="toggleBtn">Hiện</button>
+        <button class="btn btn-primary" type="button" id="saveVerifyBtn">Lưu &amp; kiểm tra kết nối</button>
+        <button class="btn btn-danger" type="button" id="clearTokenBtn">Xóa token</button>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <div>
+          <h3>1. Tải lên file (<code>upload.html</code>)</h3>
+          <p>Đẩy hoặc ghi đè nhiều file lên nhánh mặc định của <code>tuanh2123/allfile</code>.</p>
+          <ul>
+            <li>Tự động nhận Token đã lưu, kết nối ngay khi mở trang.</li>
+            <li>Modal chọn thư mục con trong <code>0/</code> (hiển thị gọn như <code>plugins</code>, lưu vào <code>0/plugins/&lt;file&gt;</code>) và tạo thư mục con mới.</li>
+            <li>Tạo file mới trực tiếp, kéo thả nhiều file, xem trước text/code, tiến trình, hủy tải, nhật ký &amp; xuất file <code>.log</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="./upload.html">Mở trang Tải lên file</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <h3>2. File đã tải lên &amp; trên GitHub (<code>files.html</code>)</h3>
+          <p>Quản lý file trong phiên hiện tại và duyệt toàn bộ repository.</p>
+          <ul>
+            <li>Dùng chung Token đã nhập, tự động tải danh sách file ngay khi mở.</li>
+            <li>Tab <strong>Đã tải lên phiên này</strong> và <strong>Duyệt trên GitHub</strong> (breadcrumb, quay lại, vào nhanh <code>0/</code>, tìm kiếm, lọc đuôi).</li>
+            <li>Sửa trực tiếp file văn bản/code, đổi tên/chuyển thư mục, xem lịch sử commit, tải xuống, xóa file và copy link Raw / jsDelivr / GitHub.</li>
+          </ul>
+        </div>
+        <div>
+          <a class="btn" href="./files.html">Mở trang quản lý file</a>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      Repository cố định: <code>tuanh2123/allfile</code> · Token lưu duy nhất tại khóa <code>gh_uploader_token_v1</code>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const TOKEN_KEY = "gh_uploader_token_v1";
+      const OWNER = "tuanh2123";
+      const REPO = "allfile";
+      const $ = (id) => document.getElementById(id);
+
+      function setBadge(text, cls) {
+        const el = $("tokenBadge");
+        el.textContent = text;
+        el.className = "badge" + (cls ? " " + cls : "");
+      }
+
+      async function verifyAndSave() {
+        const tok = $("tokenInput").value.trim();
+        if (!tok) {
+          setBadge("Vui lòng nhập GitHub Token", "err");
+          return;
+        }
+        try {
+          localStorage.setItem(TOKEN_KEY, tok);
+        } catch (_) {}
+
+        setBadge("Đang kiểm tra kết nối...", "");
+        try {
+          const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`, {
+            headers: {
+              Accept: "application/vnd.github+json",
+              Authorization: `Bearer ${tok}`,
+              "X-GitHub-Api-Version": "2022-11-28"
+            }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          setBadge(`Đã lưu & kết nối (${data.default_branch || "main"})`, "ok");
+        } catch (err) {
+          setBadge(`Token đã lưu nhưng lỗi API: ${err.message}`, "err");
+        }
+      }
+
+      try {
+        const saved = localStorage.getItem(TOKEN_KEY);
+        if (saved && saved.trim()) {
+          $("tokenInput").value = saved.trim();
+          setBadge("Token: đã lưu sẵn (dùng chung 2 trang)", "ok");
+        }
+      } catch (_) {}
+
+      $("toggleBtn").onclick = () => {
+        const inp = $("tokenInput");
+        const isPass = inp.type === "password";
+        inp.type = isPass ? "text" : "password";
+        $("toggleBtn").textContent = isPass ? "Ẩn" : "Hiện";
+      };
+
+      $("saveVerifyBtn").onclick = verifyAndSave;
+
+      $("clearTokenBtn").onclick = () => {
+        $("tokenInput").value = "";
+        try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+        setBadge("Token: đã xóa", "");
+      };
+    })();
+  </script>
+</body>
+</html>
