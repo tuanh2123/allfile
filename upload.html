@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tải lên file — tuanh2123/allfile</title>
+  <title>Tải lên file</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -174,21 +174,20 @@
   <div class="container">
     <header>
       <div>
-        <h1>Tải lên file · tuanh2123/allfile</h1>
+        <h1>Tải lên file</h1>
         <div class="sub">Nhánh: <span id="branchLabel">đang kiểm tra...</span></div>
       </div>
       <nav class="nav">
         <a class="btn" href="./index.html">Giới thiệu</a>
-        <a class="btn" href="./files.html">File đã tải lên &amp; trên GitHub</a>
+        <a class="btn" href="./files.html">File đã tải lên</a>
       </nav>
     </header>
 
-    <!-- Token dùng chung 1 lần -->
     <section class="card">
       <div class="token-bar">
         <div class="row">
           <span class="pill warn" id="tokenStatusPill">Chưa có Token</span>
-          <span class="status" id="authStatus">Nhập Token 1 lần, tự lưu dùng chung cho cả upload.html &amp; files.html</span>
+          <span class="status" id="authStatus">Nhập Token 1 lần, tự lưu dùng chung</span>
         </div>
         <div class="row">
           <button class="btn btn-sm" type="button" id="toggleTokenEditBtn">Nhập / Đổi Token</button>
@@ -205,15 +204,14 @@
       </div>
     </section>
 
-    <!-- Thư mục đích & tạo file -->
     <section class="card">
       <div class="card-title">Thư mục đích &amp; thông điệp commit</div>
       <div class="field">
-        <label>Thư mục con trong 0/ (hiển thị gọn dạng tên thư mục, lưu vào 0/&lt;tên&gt;/&lt;file&gt;)</label>
+        <label>Thư mục con trong 0 (hiển thị gọn dạng tên thư mục).</label>
         <div class="folder-box">
           <div>
-            Đang chọn: <span class="tag" id="selectedShortLabel">Thư mục gốc (/)</span>
-            <div class="sub" id="pathPreviewLabel">Đường dẫn lưu: &lt;tên-file&gt;</div>
+            Đang chọn: <span class="tag" id="selectedShortLabel">Thư mục gốc</span>
+            <div class="sub" id="pathPreviewLabel">Đường dẫn lưu: <code>Tên File</code></div>
           </div>
           <div class="row">
             <button class="btn btn-sm" type="button" id="openFolderModalBtn">Chọn thư mục</button>
@@ -238,7 +236,6 @@
       </div>
     </section>
 
-    <!-- Hàng chờ & tải lên -->
     <section class="card">
       <div class="card-title">Chọn file &amp; tải lên</div>
       <input type="file" id="fileInput" multiple hidden />
@@ -252,7 +249,7 @@
         <div class="row">
           <button class="btn btn-sm" type="button" id="clearQueueBtn">Xóa hàng chờ</button>
           <button class="btn btn-sm btn-danger" type="button" id="cancelBtn" disabled>Hủy</button>
-          <button class="btn btn-primary" type="button" id="uploadBtn" disabled>Tải lên GitHub</button>
+          <button class="btn btn-primary" type="button" id="uploadBtn" disabled>Tải lên</button>
         </div>
       </div>
 
@@ -267,7 +264,6 @@
       </div>
     </section>
 
-    <!-- Nhật ký -->
     <section class="card">
       <div class="row" style="justify-content:space-between; margin-bottom:10px;">
         <div class="card-title" style="margin:0;">Nhật ký tải lên</div>
@@ -280,17 +276,16 @@
     </section>
   </div>
 
-  <!-- Modal chọn & tạo thư mục con trong 0/ -->
   <div class="modal-backdrop" id="folderModal">
     <div class="modal">
       <div class="modal-head">
-        <div class="modal-title">Chọn thư mục con trong 0/</div>
+        <div class="modal-title">Chọn thư mục con trong 0</div>
         <button class="btn btn-sm" type="button" data-close="folderModal">Đóng</button>
       </div>
       <input type="text" id="dirSearchInput" placeholder="Tìm tên thư mục (vd: plugins)..." />
       <div class="dir-list" id="dirList"></div>
       <div class="field">
-        <label for="newSubdirInput">Tạo thư mục con mới bên trong 0/</label>
+        <label for="newSubdirInput">Tạo thư mục con mới.</label>
         <div class="row">
           <input type="text" id="newSubdirInput" placeholder="Tên thư mục mới (vd: configs)" style="flex:1;" />
           <button class="btn btn-sm btn-primary" type="button" id="createSubdirBtn">Tạo thư mục</button>
@@ -299,7 +294,6 @@
     </div>
   </div>
 
-  <!-- Modal tạo file mới trực tiếp -->
   <div class="modal-backdrop" id="newFileModal">
     <div class="modal">
       <div class="modal-head">
@@ -315,7 +309,7 @@
         <textarea id="newFileContentInput" rows="10" placeholder="Nhập nội dung file..."></textarea>
       </div>
       <div class="row" style="justify-content:flex-end;">
-        <button class="btn btn-primary" type="button" id="saveNewFileBtn">Tải file mới lên GitHub</button>
+        <button class="btn btn-primary" type="button" id="saveNewFileBtn">Tải file mới lên.</button>
       </div>
     </div>
   </div>
@@ -443,7 +437,7 @@
         if (!activeToken) {
           verified = false;
           $("branchLabel").textContent = "chưa có token";
-          $("authStatus").textContent = "Vui lòng nhập GitHub Token 1 lần để sử dụng";
+          $("authStatus").textContent = "Vui lòng nhập Token";
           $("authStatus").className = "status err";
           updateUploadBtnState();
           return;
@@ -521,7 +515,7 @@
         if (!filtered.length) {
           const empty = document.createElement("div");
           empty.className = "status";
-          empty.textContent = "Không có thư mục con phù hợp trong 0/";
+          empty.textContent = "Không có thư mục con phù hợp trong 0";
           container.appendChild(empty);
           return;
         }
@@ -780,7 +774,6 @@
       function openModal(id) { $(id).classList.add("open"); }
       function closeModal(id) { $(id).classList.remove("open"); }
 
-      // Tự động đọc Token đã lưu 1 lần và kết nối luôn
       try {
         const saved = localStorage.getItem(TOKEN_KEY);
         if (saved && saved.trim()) {
@@ -798,7 +791,6 @@
         $("branchLabel").textContent = "chưa có token";
       }
 
-      // Đồng bộ nếu tab khác cập nhật Token
       window.addEventListener("storage", (e) => {
         if (e.key === TOKEN_KEY) {
           activeToken = (e.newValue || "").trim();
@@ -823,7 +815,7 @@
       $("saveConnectBtn").onclick = async () => {
         const val = $("tokenInput").value.trim();
         if (!val) {
-          $("authStatus").textContent = "Vui lòng nhập GitHub Token";
+          $("authStatus").textContent = "Vui lòng nhập Token";
           $("authStatus").className = "status err";
           return;
         }
