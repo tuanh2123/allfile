@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tải lên file — tuanh2123/allfile</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 20px 14px 56px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
+
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+
+    h1 { font-size: 1.2rem; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label { font-size: 0.86rem; color: #cbd5e1; font-weight: 600; }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--panel-2);
+      color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 0.88rem;
+      font-weight: 600; text-decoration: none; cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #1e2940; border-color: #3b4c6e; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-danger { background: var(--err-soft); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .status { font-size: 0.85rem; color: var(--muted); }
+    .status.ok { color: #86efac; }
+    .status.err { color: #fca5a5; }
+
+    .folder-box {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      background: var(--accent-soft); color: #93c5fd; font-size: 0.82rem; font-weight: 600;
+    }
+
+    .dropzone {
+      border: 1.5px dashed #334466; border-radius: var(--radius);
+      padding: 22px; text-align: center; background: rgba(24, 32, 50, 0.55);
+      cursor: pointer; transition: 0.15s;
+    }
+    .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+    .dropzone p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+    .queue-list { display: grid; gap: 8px; margin-top: 12px; }
+    .q-item {
+      border: 1px solid var(--border); background: var(--panel-2);
+      border-radius: 9px; padding: 10px 12px;
+    }
+    .q-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .q-name { font-weight: 600; font-size: 0.9rem; word-break: break-all; }
+    .q-meta { font-size: 0.8rem; color: var(--muted); }
+    .q-preview {
+      margin-top: 8px; padding: 8px 10px; border-radius: 7px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem; color: #cbd5e1; white-space: pre-wrap; max-height: 120px; overflow: auto;
+    }
+
+    .progress-wrap { margin-top: 12px; }
+    .progress-bar {
+      width: 100%; height: 9px; border-radius: 999px;
+      background: var(--panel-2); overflow: hidden; border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: var(--accent); transition: width 0.2s;
+    }
+
+    .log-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem; max-height: 220px; overflow-y: auto; display: grid; gap: 4px;
+    }
+    .log-ok { color: #86efac; }
+    .log-err { color: #fca5a5; }
+    .log-info { color: #93c5fd; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; display: grid; gap: 12px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-title { font-weight: 700; font-size: 1rem; }
+
+    .dir-list { display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+    .dir-btn {
+      width: 100%; text-align: left; justify-content: space-between;
+      padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+      display: flex; align-items: center; font-size: 0.88rem;
+    }
+    .dir-btn:hover { border-color: var(--accent); background: #1c273d; }
+    .dir-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tải lên file · tuanh2123/allfile</h1>
+        <div class="sub">Nhánh: <span id="branchLabel">chưa xác thực</span></div>
+      </div>
+      <nav class="nav">
+        <a class="btn" href="./index.html">Giới thiệu</a>
+        <a class="btn" href="./files.html">File đã tải lên &amp; trên GitHub</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <div class="card-title">1. Kết nối GitHub Token</div>
+      <div class="field">
+        <label for="tokenInput">Personal Access Token</label>
+        <div class="row">
+          <input type="password" id="tokenInput" placeholder="ghp_... hoặc github_pat_..." style="flex:1; min-width:200px;" />
+          <button class="btn" type="button" id="toggleTokenBtn">Hiện</button>
+          <button class="btn btn-primary" type="button" id="verifyBtn">Xác thực repo</button>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <label style="display:inline-flex; align-items:center; gap:7px; font-weight:400; cursor:pointer;">
+          <input type="checkbox" id="saveTokenChk" />
+          Lưu duy nhất Token vào trình duyệt
+        </label>
+        <span id="authStatus" class="status">Chưa xác thực</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">2. Thư mục đích &amp; thông điệp commit</div>
+      <div class="field">
+        <label>Thư mục con trong 0/ (hiển thị gọn dạng tên thư mục, lưu vào 0/&lt;tên&gt;/&lt;file&gt;)</label>
+        <div class="folder-box">
+          <div>
+            Đang chọn: <span class="tag" id="selectedShortLabel">Thư mục gốc (/)</span>
+            <div class="sub" id="pathPreviewLabel">Đường dẫn lưu: &lt;tên-file&gt;</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" type="button" id="openFolderModalBtn">Chọn thư mục</button>
+            <button class="btn btn-sm" type="button" id="refreshDirsBtn">Làm mới</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="customShortInput">Hoặc nhập tên thư mục (vd: plugins, để trống = gốc)</label>
+          <input type="text" id="customShortInput" placeholder="vd: plugins" />
+        </div>
+        <div class="field">
+          <label for="commitMsgInput">Thông điệp commit (tùy chọn)</label>
+          <input type="text" id="commitMsgInput" placeholder="Mặc định: Upload/Overwrite <đường-dẫn>" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-sm" type="button" id="openNewFileBtn">+ Tạo file mới trực tiếp</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">3. Chọn file &amp; tải lên</div>
+      <input type="file" id="fileInput" multiple hidden />
+      <div class="dropzone" id="dropzone">
+        <strong>Kéo thả nhiều file vào đây hoặc bấm để chọn</strong>
+        <p>Hỗ trợ mọi định dạng (.jar, .yml, .html, .json, .txt, .zip...); tự ghi đè nếu file đã tồn tại</p>
+      </div>
+
+      <div class="row" style="justify-content:space-between; margin-top:12px;">
+        <span class="status" id="queueCount">Hàng chờ: 0 file</span>
+        <div class="row">
+          <button class="btn btn-sm" type="button" id="clearQueueBtn">Xóa hàng chờ</button>
+          <button class="btn btn-sm btn-danger" type="button" id="cancelBtn" disabled>Hủy</button>
+          <button class="btn btn-primary" type="button" id="uploadBtn" disabled>Tải lên GitHub</button>
+        </div>
+      </div>
+
+      <div class="queue-list" id="queueList"></div>
+
+      <div class="progress-wrap">
+        <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+          <span class="status" id="progressText">Sẵn sàng</span>
+          <span class="status" id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <div class="card-title" style="margin:0;">4. Nhật ký tải lên</div>
+        <div class="row">
+          <button class="btn btn-sm" type="button" id="downloadLogBtn">Tải file .log</button>
+          <button class="btn btn-sm" type="button" id="clearLogBtn">Xóa log</button>
+        </div>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="folderModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Chọn thư mục con trong 0/</div>
+        <button class="btn btn-sm" type="button" data-close="folderModal">Đóng</button>
+      </div>
+      <input type="text" id="dirSearchInput" placeholder="Tìm tên thư mục (vd: plugins)..." />
+      <div class="dir-list" id="dirList"></div>
+      <div class="field">
+        <label for="newSubdirInput">Tạo thư mục con mới bên trong 0/</label>
+        <div class="row">
+          <input type="text" id="newSubdirInput" placeholder="Tên thư mục mới (vd: configs)" style="flex:1;" />
+          <button class="btn btn-sm btn-primary" type="button" id="createSubdirBtn">Tạo thư mục</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="newFileModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Tạo file mới trực tiếp</div>
+        <button class="btn btn-sm" type="button" data-close="newFileModal">Đóng</button>
+      </div>
+      <div class="field">
+        <label for="newFileNameInput">Tên file (vd: note.txt, index.html, config.yml)</label>
+        <input type="text" id="newFileNameInput" placeholder="example.txt" />
+      </div>
+      <div class="field">
+        <label for="newFileContentInput">Nội dung file (UTF-8)</label>
+        <textarea id="newFileContentInput" rows="10" placeholder="Nhập nội dung file..."></textarea>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn btn-primary" type="button" id="saveNewFileBtn">Tải file mới lên GitHub</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const OWNER = "tuanh2123";
+      const REPO = "allfile";
+      const TOKEN_KEY = "gh_uploader_token_v1";
+      const SESSION_KEY = "gh_session_uploaded_v1";
+
+      const TEXT_EXTS = new Set([
+        "txt", "html", "htm", "yml", "yaml", "json", "js", "mjs", "cjs", "ts",
+        "css", "scss", "md", "xml", "properties", "cfg", "conf", "ini", "sh",
+        "bat", "cmd", "ps1", "log", "env", "toml", "csv", "svg", "sql", "py", "java"
+      ]);
+
+      let defaultBranch = "main";
+      let verified = false;
+      let subdirsShort = [];
+      let selectedShortFolder = "";
+      let queue = [];
+      let uploading = false;
+      let cancelRequested = false;
+      let logs = [];
+
+      const $ = (id) => document.getElementById(id);
+
+      function addLog(msg, level = "info") {
+        const now = new Date().toLocaleTimeString("vi-VN");
+        const line = `[${now}] ${msg}`;
+        logs.push(line);
+        const div = document.createElement("div");
+        div.className = level === "ok" ? "log-ok" : level === "err" ? "log-err" : "log-info";
+        div.textContent = line;
+        $("logBox").appendChild(div);
+        $("logBox").scrollTop = $("logBox").scrollHeight;
+      }
+
+      function getToken() {
+        return $("tokenInput").value.trim();
+      }
+
+      function syncTokenStorage() {
+        const tok = getToken();
+        try {
+          if ($("saveTokenChk").checked && tok) {
+            localStorage.setItem(TOKEN_KEY, tok);
+          } else {
+            localStorage.removeItem(TOKEN_KEY);
+          }
+        } catch (_) {}
+      }
+
+      function normalizeShortDir(raw) {
+        let s = (raw || "").trim().replace(/^\/+|\/+$/g, "");
+        if (s === "0") return "";
+        if (s.startsWith("0/")) s = s.slice(2).replace(/^\/+|\/+$/g, "");
+        return s;
+      }
+
+      function buildTargetPath(fileName) {
+        const cleanName = fileName.replace(/^\/+/, "");
+        if (!selectedShortFolder) return cleanName;
+        return `0/${selectedShortFolder}/${cleanName}`;
+      }
+
+      function updateFolderDisplay() {
+        if (!selectedShortFolder) {
+          $("selectedShortLabel").textContent = "Thư mục gốc (/)";
+          $("pathPreviewLabel").textContent = "Đường dẫn lưu: <tên-file>";
+        } else {
+          $("selectedShortLabel").textContent = selectedShortFolder;
+          $("pathPreviewLabel").textContent = `Đường dẫn lưu: 0/${selectedShortFolder}/<tên-file>`;
+        }
+      }
+
+      function setSelectedShortFolder(shortName) {
+        selectedShortFolder = normalizeShortDir(shortName);
+        $("customShortInput").value = selectedShortFolder;
+        updateFolderDisplay();
+        renderDirList();
+      }
+
+      async function ghFetch(url, options = {}) {
+        const tok = getToken();
+        const headers = Object.assign(
+          {
+            Accept: "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          options.headers || {}
+        );
+        if (tok) headers.Authorization = `Bearer ${tok}`;
+        return fetch(url, Object.assign({}, options, { headers }));
+      }
+
+      function encodePath(path) {
+        return path.split("/").map(encodeURIComponent).join("/");
+      }
+
+      function bytesToBase64(uint8) {
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < uint8.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, uint8.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        return bytesToBase64(bytes);
+      }
+
+      async function verifyRepo() {
+        const tok = getToken();
+        if (!tok) {
+          $("authStatus").textContent = "Vui lòng nhập GitHub Token";
+          $("authStatus").className = "status err";
+          return;
+        }
+        syncTokenStorage();
+        $("authStatus").textContent = "Đang kiểm tra...";
+        $("authStatus").className = "status";
+        try {
+          const res = await ghFetch(`https://api.github.com/repos/${OWNER}/${REPO}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          defaultBranch = data.default_branch || "main";
+          verified = true;
+          $("branchLabel").textContent = `${defaultBranch} (đã kết nối)`;
+          $("authStatus").textContent = `Đã kết nối ${OWNER}/${REPO} (${defaultBranch})`;
+          $("authStatus").className = "status ok";
+          addLog(`Kết nối thành công ${OWNER}/${REPO} trên nhánh ${defaultBranch}`, "ok");
+          await loadSubdirsInZero();
+          updateUploadBtnState();
+        } catch (err) {
+          verified = false;
+          $("authStatus").textContent = `Lỗi kết nối: ${err.message}`;
+          $("authStatus").className = "status err";
+          addLog(`Lỗi xác thực repo: ${err.message}`, "err");
+        }
+      }
+
+      async function loadSubdirsInZero() {
+        if (!verified) return;
+        try {
+          const res = await ghFetch(
+            `https://api.github.com/repos/${OWNER}/${REPO}/contents/0?ref=${encodeURIComponent(defaultBranch)}`
+          );
+          if (res.status === 404) {
+            subdirsShort = [];
+            renderDirList();
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const items = await res.json();
+          subdirsShort = Array.isArray(items)
+            ? items.filter((it) => it.type === "dir").map((it) => it.name).sort((a, b) => a.localeCompare(b))
+            : [];
+          renderDirList();
+        } catch (err) {
+          addLog(`Không thể đọc thư mục 0/: ${err.message}`, "err");
+        }
+      }
+
+      function renderDirList() {
+        const q = ($("dirSearchInput").value || "").trim().toLowerCase();
+        const container = $("dirList");
+        container.innerHTML = "";
+
+        const rootBtn = document.createElement("button");
+        rootBtn.type = "button";
+        rootBtn.className = "dir-btn" + (selectedShortFolder === "" ? " active" : "");
+        rootBtn.innerHTML = `<span>Thư mục gốc repo (/)</span><span>root</span>`;
+        rootBtn.onclick = () => {
+          setSelectedShortFolder("");
+          closeModal("folderModal");
+        };
+        container.appendChild(rootBtn);
+
+        const filtered = subdirsShort.filter((name) => !q || name.toLowerCase().includes(q));
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "status";
+          empty.textContent = "Không có thư mục con phù hợp trong 0/";
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((name) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dir-btn" + (selectedShortFolder === name ? " active" : "");
+          btn.innerHTML = `<span>${escapeHtml(name)}</span><span class="sub">0/${escapeHtml(name)}</span>`;
+          btn.onclick = () => {
+            setSelectedShortFolder(name);
+            closeModal("folderModal");
+          };
+          container.appendChild(btn);
+        });
+      }
+
+      function isTextFile(name) {
+        const dot = name.lastIndexOf(".");
+        if (dot === -1) return false;
+        return TEXT_EXTS.has(name.slice(dot + 1).toLowerCase());
+      }
+
+      function formatSize(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function addFilesToQueue(fileList) {
+        for (const f of Array.from(fileList)) {
+          let previewText = "";
+          if (isTextFile(f.name) && f.size <= 512 * 1024) {
+            try {
+              previewText = await f.text();
+            } catch (_) {}
+          }
+          queue.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            file: f,
+            previewText,
+            previewOpen: false
+          });
+        }
+        renderQueue();
+        updateUploadBtnState();
+      }
+
+      function renderQueue() {
+        const list = $("queueList");
+        list.innerHTML = "";
+        $("queueCount").textContent = `Hàng chờ: ${queue.length} file`;
+
+        queue.forEach((item, idx) => {
+          const el = document.createElement("div");
+          el.className = "q-item";
+          const canPreview = item.previewText !== "";
+          el.innerHTML = `
+            <div class="q-top">
+              <div>
+                <div class="q-name">${idx + 1}. ${escapeHtml(item.file.name)}</div>
+                <div class="q-meta">${formatSize(item.file.size)} · Đích: ${escapeHtml(buildTargetPath(item.file.name))}</div>
+              </div>
+              <div class="row">
+                ${canPreview ? `<button class="btn btn-sm" type="button" data-prev="${item.id}">${item.previewOpen ? "Ẩn xem trước" : "Xem trước"}</button>` : ""}
+                <button class="btn btn-sm btn-danger" type="button" data-del="${item.id}">Xóa</button>
+              </div>
+            </div>
+            ${item.previewOpen ? `<div class="q-preview">${escapeHtml(item.previewText.slice(0, 3000))}</div>` : ""}
+          `;
+          list.appendChild(el);
+        });
+
+        list.querySelectorAll("[data-prev]").forEach((btn) => {
+          btn.onclick = () => {
+            const target = queue.find((x) => x.id === btn.dataset.prev);
+            if (target) {
+              target.previewOpen = !target.previewOpen;
+              renderQueue();
+            }
+          };
+        });
+
+        list.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.onclick = () => {
+            queue = queue.filter((x) => x.id !== btn.dataset.del);
+            renderQueue();
+            updateUploadBtnState();
+          };
+        });
+      }
+
+      function updateUploadBtnState() {
+        $("uploadBtn").disabled = uploading || !verified || queue.length === 0;
+        $("cancelBtn").disabled = !uploading;
+        $("clearQueueBtn").disabled = uploading || queue.length === 0;
+      }
+
+      async function getExistingSha(repoPath) {
+        const res = await ghFetch(
+          `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodePath(repoPath)}?ref=${encodeURIComponent(defaultBranch)}`
+        );
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`Không kiểm tra được file cũ (HTTP ${res.status})`);
+        const data = await res.json();
+        return data && data.sha ? data.sha : null;
+      }
+
+      function saveSessionRecord(record) {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          list.unshift(record);
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(list.slice(0, 200)));
+        } catch (_) {}
+      }
+
+      async function putFileBase64(repoPath, base64Content, customMessage) {
+        const sha = await getExistingSha(repoPath);
+        const message = (customMessage || "").trim() || `${sha ? "Overwrite" : "Upload"} ${repoPath}`;
+        const body = {
+          message,
+          content: base64Content,
+          branch: defaultBranch
+        };
+        if (sha) body.sha = sha;
+
+        const res = await ghFetch(
+          `https://api.github.com/repos/${OWNER}/${REPO}/contents/${encodePath(repoPath)}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          }
+        );
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+        }
+        return res.json();
+      }
+
+      async function uploadAll() {
+        if (!verified || !queue.length || uploading) return;
+        syncTokenStorage();
+        uploading = true;
+        cancelRequested = false;
+        updateUploadBtnState();
+
+        const total = queue.length;
+        let done = 0;
+        const customMsg = $("commitMsgInput").value.trim();
+
+        for (let i = 0; i < total; i++) {
+          if (cancelRequested) {
+            addLog("Đã hủy các file còn lại trong hàng chờ.", "err");
+            break;
+          }
+          const item = queue[i];
+          const repoPath = buildTargetPath(item.file.name);
+          $("progressText").textContent = `Đang tải (${i + 1}/${total}): ${repoPath}`;
+          $("progressFill").style.width = `${Math.round((i / total) * 100)}%`;
+          $("progressPct").textContent = `${Math.round((i / total) * 100)}%`;
+
+          try {
+            const buf = await item.file.arrayBuffer();
+            const b64 = bytesToBase64(new Uint8Array(buf));
+            const result = await putFileBase64(repoPath, b64, customMsg);
+            done++;
+            addLog(`Thành công: ${repoPath}`, "ok");
+            saveSessionRecord({
+              name: item.file.name,
+              path: repoPath,
+              size: item.file.size,
+              branch: defaultBranch,
+              sha: result?.content?.sha || "",
+              html_url: result?.content?.html_url || "",
+              download_url: result?.content?.download_url || "",
+              time: new Date().toISOString()
+            });
+          } catch (err) {
+            addLog(`Lỗi tải ${repoPath}: ${err.message}`, "err");
+          }
+        }
+
+        $("progressFill").style.width = "100%";
+        $("progressPct").textContent = "100%";
+        $("progressText").textContent = `Hoàn tất ${done}/${total} file`;
+        uploading = false;
+        cancelRequested = false;
+        updateUploadBtnState();
+      }
+
+      async function createSubdirInZero() {
+        if (!verified) {
+          alert("Vui lòng xác thực token trước.");
+          return;
+        }
+        const shortName = normalizeShortDir($("newSubdirInput").value);
+        if (!shortName) {
+          alert("Vui lòng nhập tên thư mục con hợp lệ.");
+          return;
+        }
+        const gitkeepPath = `0/${shortName}/.gitkeep`;
+        try {
+          await putFileBase64(gitkeepPath, utf8ToBase64(""), `Create folder 0/${shortName}`);
+          addLog(`Đã tạo thư mục con: ${shortName} (0/${shortName})`, "ok");
+          $("newSubdirInput").value = "";
+          await loadSubdirsInZero();
+          setSelectedShortFolder(shortName);
+        } catch (err) {
+          addLog(`Lỗi tạo thư mục ${shortName}: ${err.message}`, "err");
+        }
+      }
+
+      async function uploadNewTextFile() {
+        if (!verified) {
+          alert("Vui lòng xác thực token trước.");
+          return;
+        }
+        const fileName = ($("newFileNameInput").value || "").trim().replace(/^\/+/, "");
+        if (!fileName) {
+          alert("Vui lòng nhập tên file.");
+          return;
+        }
+        const repoPath = buildTargetPath(fileName);
+        const content = $("newFileContentInput").value;
+        try {
+          const result = await putFileBase64(repoPath, utf8ToBase64(content), $("commitMsgInput").value.trim());
+          addLog(`Đã tạo & tải file mới: ${repoPath}`, "ok");
+          saveSessionRecord({
+            name: fileName.split("/").pop(),
+            path: repoPath,
+            size: new TextEncoder().encode(content).length,
+            branch: defaultBranch,
+            sha: result?.content?.sha || "",
+            html_url: result?.content?.html_url || "",
+            download_url: result?.content?.download_url || "",
+            time: new Date().toISOString()
+          });
+          $("newFileNameInput").value = "";
+          $("newFileContentInput").value = "";
+          closeModal("newFileModal");
+        } catch (err) {
+          addLog(`Lỗi tạo file ${repoPath}: ${err.message}`, "err");
+        }
+      }
+
+      function openModal(id) { $(id).classList.add("open"); }
+      function closeModal(id) { $(id).classList.remove("open"); }
+
+      try {
+        const saved = localStorage.getItem(TOKEN_KEY);
+        if (saved) {
+          $("tokenInput").value = saved;
+          $("saveTokenChk").checked = true;
+        }
+      } catch (_) {}
+
+      updateFolderDisplay();
+      updateUploadBtnState();
+
+      $("toggleTokenBtn").onclick = () => {
+        const inp = $("tokenInput");
+        const isPass = inp.type === "password";
+        inp.type = isPass ? "text" : "password";
+        $("toggleTokenBtn").textContent = isPass ? "Ẩn" : "Hiện";
+      };
+
+      $("verifyBtn").onclick = verifyRepo;
+      $("saveTokenChk").onchange = syncTokenStorage;
+      $("tokenInput").onchange = () => {
+        if ($("saveTokenChk").checked) syncTokenStorage();
+      };
+
+      $("openFolderModalBtn").onclick = async () => {
+        if (verified && !subdirsShort.length) await loadSubdirsInZero();
+        renderDirList();
+        openModal("folderModal");
+      };
+      $("refreshDirsBtn").onclick = loadSubdirsInZero;
+      $("dirSearchInput").oninput = renderDirList;
+      $("createSubdirBtn").onclick = createSubdirInZero;
+
+      $("customShortInput").oninput = () => {
+        selectedShortFolder = normalizeShortDir($("customShortInput").value);
+        updateFolderDisplay();
+        renderQueue();
+      };
+
+      $("openNewFileBtn").onclick = () => openModal("newFileModal");
+      $("saveNewFileBtn").onclick = uploadNewTextFile;
+
+      $("dropzone").onclick = () => $("fileInput").click();
+      $("fileInput").onchange = async (e) => {
+        if (e.target.files?.length) await addFilesToQueue(e.target.files);
+        e.target.value = "";
+      };
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        $("dropzone").addEventListener(ev, (e) => {
+          e.preventDefault();
+          $("dropzone").classList.add("drag");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        $("dropzone").addEventListener(ev, (e) => {
+          e.preventDefault();
+          $("dropzone").classList.remove("drag");
+        });
+      });
+      $("dropzone").addEventListener("drop", async (e) => {
+        if (e.dataTransfer?.files?.length) await addFilesToQueue(e.dataTransfer.files);
+      });
+
+      $("clearQueueBtn").onclick = () => {
+        queue = [];
+        renderQueue();
+        updateUploadBtnState();
+      };
+      $("cancelBtn").onclick = () => {
+        cancelRequested = true;
+      };
+      $("uploadBtn").onclick = uploadAll;
+
+      $("downloadLogBtn").onclick = () => {
+        const blob = new Blob([logs.join("
+") || "Chưa có nhật ký."], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `upload-allfile-${Date.now()}.log`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      $("clearLogBtn").onclick = () => {
+        logs = [];
+        $("logBox").innerHTML = "";
+      };
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.onclick = () => closeModal(btn.dataset.close);
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.onclick = (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        };
+      });
+    })();
+  </script>
+</body>
+</html>

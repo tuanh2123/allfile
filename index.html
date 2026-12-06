@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tuanh2123/allfile — Hệ thống quản lý file GitHub</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--accent-soft); border: 1px solid rgba(59, 130, 246, 0.35);
+      display: grid; place-items: center; font-weight: 700; color: #60a5fa;
+    }
+
+    h1 { font-size: 1.25rem; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 0.88rem; }
+
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--panel-2);
+      color: var(--text); text-decoration: none;
+      font-size: 0.9rem; font-weight: 600; transition: 0.15s;
+    }
+    .btn:hover { border-color: #3b4c6e; background: #1e2940; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .hero {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+    }
+    .hero h2 { font-size: 1.4rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); max-width: 72ch; margin-bottom: 16px; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .badge {
+      font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .badge.ok { background: var(--ok-soft); border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .card p.desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 10px; }
+
+    ul { list-style: none; display: grid; gap: 6px; font-size: 0.88rem; color: #cbd5e1; }
+    ul li::before { content: "• "; color: #60a5fa; font-weight: 700; }
+
+    code {
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 1px 6px; border-radius: 6px; font-size: 0.84em; color: #93c5fd;
+    }
+
+    .info-box {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px;
+    }
+    .info-box h3 { font-size: 1rem; margin-bottom: 8px; }
+    .info-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+    .info-box p:last-child { margin-bottom: 0; }
+
+    .exts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ext {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem; padding: 3px 8px; border-radius: 6px;
+      background: var(--panel-2); border: 1px solid var(--border); color: #a5b4fc;
+    }
+
+    footer {
+      text-align: center; color: var(--muted); font-size: 0.84rem;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AF</div>
+        <div>
+          <h1>tuanh2123/allfile</h1>
+          <div class="sub">Quản lý &amp; tải file trực tiếp qua GitHub Contents REST API</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="btn" href="./index.html">Giới thiệu</a>
+        <a class="btn btn-primary" href="./upload.html">Tải lên file</a>
+        <a class="btn" href="./files.html">File đã tải lên &amp; trên GitHub</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="badges">
+        <span class="badge ok">Repo: tuanh2123/allfile</span>
+        <span class="badge">Không backend</span>
+        <span class="badge">HTML5 · CSS · Vanilla JS</span>
+        <span class="badge" id="tokenStatus">Token: chưa lưu trong trình duyệt</span>
+      </div>
+      <h2>Bảng điều khiển tải lên &amp; quản lý file trên GitHub</h2>
+      <p>
+        Bộ công cụ gồm hai trang thao tác độc lập (<code>upload.html</code> và <code>files.html</code>) kết nối trực tiếp tới GitHub Contents REST API, hỗ trợ tải mới/ghi đè nhiều file, duyệt cây thư mục, chỉnh sửa file văn bản/code và sao chép liên kết nhanh.
+      </p>
+      <div class="nav">
+        <a class="btn btn-primary" href="./upload.html">Mở trang Tải lên file</a>
+        <a class="btn" href="./files.html">Mở trang quản lý file</a>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <div>
+          <h3>1. Tải lên file (<code>upload.html</code>)</h3>
+          <p class="desc">Đẩy hoặc ghi đè nhiều file lên nhánh mặc định của <code>tuanh2123/allfile</code>.</p>
+          <ul>
+            <li>Xác thực Token và tự động lấy nhánh mặc định của repo.</li>
+            <li>Modal chọn thư mục con trong <code>0/</code> (hiển thị gọn như <code>plugins</code>, lưu thực tế vào <code>0/plugins/&lt;file&gt;</code>) và tạo thư mục con mới.</li>
+            <li>Tạo file văn bản/code mới trực tiếp trên repo.</li>
+            <li>Kéo thả nhiều file, xem trước text/code trong hàng chờ, tiến trình, hủy tải.</li>
+            <li>Nhật ký chi tiết, xuất file <code>.log</code> và ghi nhận phiên cho trang quản lý.</li>
+          </ul>
+        </div>
+        <div>
+          <a class="btn btn-primary" href="./upload.html">Đi tới upload.html</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <h3>2. File đã tải lên &amp; trên GitHub (<code>files.html</code>)</h3>
+          <p class="desc">Quản lý file trong phiên hiện tại và duyệt toàn bộ repository.</p>
+          <ul>
+            <li>Tab <strong>Đã tải lên phiên này</strong> và tab <strong>Duyệt trên GitHub</strong>.</li>
+            <li>Điều hướng breadcrumb, quay lại, vào nhanh <code>0/</code>, tìm kiếm và lọc đuôi file.</li>
+            <li>Sửa trực tiếp file văn bản/code qua modal UTF-8 Base64 và lưu commit.</li>
+            <li>Đổi tên hoặc chuyển thư mục, xem lịch sử commit, tải xuống hoặc xóa file.</li>
+            <li>Sao chép nhanh link Raw, jsDelivr hoặc GitHub (từng file hoặc hàng loạt).</li>
+          </ul>
+        </div>
+        <div>
+          <a class="btn" href="./files.html">Đi tới files.html</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="info-box">
+      <h3>Quy ước thư mục <code>0/</code> &amp; lưu trữ dữ liệu</h3>
+      <p>
+        Khi chọn thư mục đích trong modal tại <code>upload.html</code>, tên thư mục con bên trong <code>0/</code> hiển thị gọn dạng <code>plugins</code> để dễ nhìn, còn đường dẫn lưu trên GitHub tự động chuẩn hóa thành <code>0/plugins/&lt;tên-file&gt;</code> (hoặc lưu thẳng ở gốc repo nếu chọn thư mục gốc).
+      </p>
+      <p>
+        Hệ thống không dùng máy chủ trung gian; chỉ lưu duy nhất GitHub Token vào <code>localStorage</code> dưới khóa <code>gh_uploader_token_v1</code> khi bạn bật lưu token, và lưu danh sách file tải trong phiên vào <code>sessionStorage</code> (<code>gh_session_uploaded_v1</code>).
+      </p>
+      <div class="exts" aria-label="Định dạng file phổ biến">
+        <span class="ext">.jar</span>
+        <span class="ext">.yml</span>
+        <span class="ext">.yaml</span>
+        <span class="ext">.html</span>
+        <span class="ext">.json</span>
+        <span class="ext">.txt</span>
+        <span class="ext">.zip</span>
+        <span class="ext">.js</span>
+        <span class="ext">.css</span>
+        <span class="ext">.md</span>
+        <span class="ext">.properties</span>
+      </div>
+    </section>
+
+    <footer>
+      Repository cố định: <code>tuanh2123/allfile</code> · Chạy trực tiếp trên trình duyệt qua GitHub REST API
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const el = document.getElementById("tokenStatus");
+      try {
+        const saved = localStorage.getItem("gh_uploader_token_v1");
+        if (saved && saved.trim()) {
+          el.textContent = "Token: đã lưu trên trình duyệt";
+          el.classList.add("ok");
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
