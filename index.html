@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tuanh2123/allfile — Hệ thống quản lý file GitHub</title>
+  <title>Hệ thống quản lý file</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -110,29 +110,27 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="logo">AF</div>
+        <div class="logo">AT</div>
         <div>
-          <h1>tuanh2123/allfile</h1>
-          <div class="sub">Quản lý &amp; tải file trực tiếp qua GitHub Contents REST API</div>
+          <h1>FILE</h1>
+          <div class="sub">Quản lý &amp; tải file trực tiếp</div>
         </div>
       </div>
       <nav class="nav">
-        <a class="btn" href="./index.html">Giới thiệu</a>
-        <a class="btn btn-primary" href="./upload.html">Tải lên file</a>
-        <a class="btn" href="./files.html">File đã tải lên &amp; trên GitHub</a>
+        <a class="btn btn-primary" href="./index.html">Giới thiệu</a>
+        <a class="btn" href="./upload.html">Tải lên file</a>
+        <a class="btn" href="./files.html">File đã tải lên</a>
       </nav>
     </header>
 
-    <!-- Nhập token 1 lần dùng chung cho cả upload.html và files.html -->
     <section class="card">
       <div class="badges">
-        <span class="badge ok">Repo: tuanh2123/allfile</span>
-        <span class="badge">Không backend</span>
+        <span class="badge ok">Repo: All File</span>
         <span class="badge" id="tokenBadge">Token: chưa thiết lập</span>
       </div>
-      <h3>Thiết lập GitHub Token dùng chung (nhập 1 lần)</h3>
+      <h3>Thiết lập Token</h3>
       <p>
-        Nhập Personal Access Token tại đây (hoặc ở bất kỳ trang nào trong bộ công cụ): hệ thống lưu tự động vào trình duyệt và dùng chung cho cả <code>upload.html</code> lẫn <code>files.html</code>.
+        Nhập Token tại đây (hoặc ở bất kỳ trang nào trong bộ công cụ): hệ thống lưu tự động.
       </p>
       <div class="row">
         <input type="password" id="tokenInput" placeholder="ghp_... hoặc github_pat_..." />
@@ -145,11 +143,11 @@
     <section class="grid-2">
       <article class="card">
         <div>
-          <h3>1. Tải lên file (<code>upload.html</code>)</h3>
-          <p>Đẩy hoặc ghi đè nhiều file lên nhánh mặc định của <code>tuanh2123/allfile</code>.</p>
+          <h3>1. Tải lên file</h3>
+          <p>Đẩy hoặc ghi đè nhiều file lên nhánh mặc định của <code>All File</code>.</p>
           <ul>
             <li>Tự động nhận Token đã lưu, kết nối ngay khi mở trang.</li>
-            <li>Modal chọn thư mục con trong <code>0/</code> (hiển thị gọn như <code>plugins</code>, lưu vào <code>0/plugins/&lt;file&gt;</code>) và tạo thư mục con mới.</li>
+            <li>Modal chọn thư mục con trong <code>0</code> (hiển thị gọn như <code>plugins</code>, lưu vào <code>0/plugins/&lt;file&gt;</code>) và tạo thư mục con mới.</li>
             <li>Tạo file mới trực tiếp, kéo thả nhiều file, xem trước text/code, tiến trình, hủy tải, nhật ký &amp; xuất file <code>.log</code>.</li>
           </ul>
         </div>
@@ -160,11 +158,11 @@
 
       <article class="card">
         <div>
-          <h3>2. File đã tải lên &amp; trên GitHub (<code>files.html</code>)</h3>
+          <h3>2. File đã tải lên</h3>
           <p>Quản lý file trong phiên hiện tại và duyệt toàn bộ repository.</p>
           <ul>
             <li>Dùng chung Token đã nhập, tự động tải danh sách file ngay khi mở.</li>
-            <li>Tab <strong>Đã tải lên phiên này</strong> và <strong>Duyệt trên GitHub</strong> (breadcrumb, quay lại, vào nhanh <code>0/</code>, tìm kiếm, lọc đuôi).</li>
+            <li>Tab <strong>Đã tải lên phiên này</strong> và <strong>Duyệt trên GitHub</strong> (breadcrumb, quay lại, vào nhanh <code>0</code>, tìm kiếm, lọc đuôi).</li>
             <li>Sửa trực tiếp file văn bản/code, đổi tên/chuyển thư mục, xem lịch sử commit, tải xuống, xóa file và copy link Raw / jsDelivr / GitHub.</li>
           </ul>
         </div>
@@ -175,7 +173,7 @@
     </section>
 
     <footer>
-      Repository cố định: <code>tuanh2123/allfile</code> · Token lưu duy nhất tại khóa <code>gh_uploader_token_v1</code>
+      <code>All File</code> · 1 Token lưu duy nhất.
     </footer>
   </div>
 
@@ -195,7 +193,7 @@
       async function verifyAndSave() {
         const tok = $("tokenInput").value.trim();
         if (!tok) {
-          setBadge("Vui lòng nhập GitHub Token", "err");
+          setBadge("Vui lòng nhập Token", "err");
           return;
         }
         try {
