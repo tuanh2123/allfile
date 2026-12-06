@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>File đã tải lên &amp; trên GitHub — tuanh2123/allfile</title>
+  <title>File đã tải lên</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -138,7 +138,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>File đã tải lên &amp; trên GitHub · tuanh2123/allfile</h1>
+        <h1>File đã tải lên</h1>
         <div class="sub">Nhánh: <span id="branchLabel">đang kết nối...</span> · <span id="toastLabel" class="status"></span></div>
       </div>
       <nav class="nav">
@@ -147,7 +147,6 @@
       </nav>
     </header>
 
-    <!-- Token dùng chung 1 lần -->
     <section class="card">
       <div class="token-bar">
         <div class="row">
@@ -162,26 +161,24 @@
 
       <div id="tokenFormBox" style="margin-top:12px;">
         <div class="row">
-          <input type="password" id="tokenInput" placeholder="Dán GitHub Token 1 lần (dùng chung cho cả 2 trang)" style="flex:1; min-width:220px;" />
+          <input type="password" id="tokenInput" placeholder="Dán Token" style="flex:1; min-width:220px;" />
           <button class="btn btn-sm" type="button" id="showTokenBtn">Hiện</button>
           <button class="btn btn-sm btn-primary" type="button" id="saveConnectBtn">Lưu &amp; kết nối</button>
         </div>
       </div>
     </section>
-
-    <!-- Danh sách file -->
+    
     <section class="card">
       <div class="tabs">
-        <button class="btn tab active" type="button" data-tab="repo">Duyệt trên GitHub</button>
+        <button class="btn tab active" type="button" data-tab="repo">Duyệt</button>
         <button class="btn tab" type="button" data-tab="session">Đã tải lên phiên này (<span id="sessionCount">0</span>)</button>
       </div>
 
-      <!-- Tab Duyệt trên GitHub -->
       <div id="tabRepo">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <div class="row">
             <button class="btn btn-sm" type="button" id="upDirBtn">Quay lại</button>
-            <button class="btn btn-sm" type="button" id="goZeroBtn">Vào 0/</button>
+            <button class="btn btn-sm" type="button" id="goZeroBtn">Vào thư mục</button>
             <button class="btn btn-sm" type="button" id="refreshRepoBtn">Làm mới</button>
           </div>
           <div class="row">
@@ -215,7 +212,6 @@
         <div class="file-list" id="repoList"></div>
       </div>
 
-      <!-- Tab Đã tải lên phiên này -->
       <div id="tabSession" style="display:none;">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <span class="status">Danh sách file bạn vừa tải lên trong phiên làm việc hiện tại</span>
@@ -226,7 +222,6 @@
     </section>
   </div>
 
-  <!-- Modal Sửa file -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal">
       <div class="modal-head">
@@ -243,12 +238,11 @@
         <input type="text" id="editCommitInput" placeholder="Mặc định: Edit <đường-dẫn>" />
       </div>
       <div class="row" style="justify-content:flex-end;">
-        <button class="btn btn-primary" type="button" id="saveEditBtn">Lưu lên GitHub</button>
+        <button class="btn btn-primary" type="button" id="saveEditBtn">Lưu</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Đổi tên / Chuyển thư mục -->
   <div class="modal-backdrop" id="moveModal">
     <div class="modal">
       <div class="modal-head">
@@ -260,7 +254,7 @@
         <input type="text" id="moveOldPath" readonly />
       </div>
       <div class="field">
-        <label for="moveNewPath">Đường dẫn mới trên repo (vd: 0/plugins/ten-moi.jar)</label>
+        <label for="moveNewPath">Đường dẫn mới(vd: 0/plugins/ten-moi.jar)</label>
         <input type="text" id="moveNewPath" />
       </div>
       <div class="row" style="justify-content:flex-end;">
@@ -268,8 +262,7 @@
       </div>
     </div>
   </div>
-
-  <!-- Modal Lịch sử commit -->
+  
   <div class="modal-backdrop" id="historyModal">
     <div class="modal">
       <div class="modal-head">
@@ -461,8 +454,8 @@
           defaultBranch = data.default_branch || "main";
           $("branchLabel").textContent = defaultBranch;
           $("authStatus").textContent = activeToken
-            ? `Đã kết nối ${OWNER}/${REPO} (có quyền ghi)`
-            : `Đang xem công khai ${OWNER}/${REPO} (nhập Token nếu muốn sửa/xóa)`;
+            ? `Đã kết nối ${OWNER}$ (có quyền ghi)`
+            : `Đang xem công khai ${OWNER}$ (nhập Token nếu muốn sửa/xóa)`;
           $("authStatus").className = "status ok";
           await loadDir(pathToLoad);
         } catch (err) {
@@ -663,7 +656,7 @@
       async function openEditor(path) {
         if (!activeToken) {
           $("tokenFormBox").style.display = "";
-          toast("Cần nhập GitHub Token 1 lần để sửa file", true);
+          toast("Cần nhập Token để sửa file", true);
           return;
         }
         try {
@@ -716,7 +709,7 @@
       function openMover(path, sha) {
         if (!activeToken) {
           $("tokenFormBox").style.display = "";
-          toast("Cần nhập GitHub Token 1 lần để đổi tên/chuyển file", true);
+          toast("Cần nhập Token để đổi tên/chuyển file", true);
           return;
         }
         movingFile = { path, sha };
@@ -807,10 +800,10 @@
       async function deleteFile(path, sha) {
         if (!activeToken) {
           $("tokenFormBox").style.display = "";
-          toast("Cần nhập GitHub Token 1 lần để xóa file", true);
+          toast("Cần nhập Token để xóa file", true);
           return;
         }
-        if (!confirm(`Xóa file "${path}" trên GitHub?`)) return;
+        if (!confirm(`Xóa file "${path}"`)) return;
         try {
           let targetSha = sha;
           if (!targetSha) {
@@ -846,8 +839,7 @@
 
       function openModal(id) { $(id).classList.add("open"); }
       function closeModal(id) { $(id).classList.remove("open"); }
-
-      // Tự động đọc Token đã lưu 1 lần từ localStorage & tải repo ngay
+      
       try {
         const saved = localStorage.getItem(TOKEN_KEY);
         if (saved && saved.trim()) {
